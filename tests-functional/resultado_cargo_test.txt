@@ -1,0 +1,238 @@
+# cargo test (todas las features por defecto + http-api), TRAMA_NOW_OVERRIDE=2026-05-11T17:43:24Z, commit perf
+     Running unittests src/lib.rs (target/debug/deps/matching_service-850ecf91b27c30d0)
+test observability::metrics::tests::stub_calls_dont_panic ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (target/debug/deps/Matching_Service-d275d404c6ca63e7)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/bin/legacy_pairs_report.rs (target/debug/deps/legacy_pairs_report-8372c482c74ad56e)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/bin/match_user.rs (target/debug/deps/match_user-58eacb7e648f50e6)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/bin/run_report.rs (target/debug/deps/run_report-4223377694c9b0a4)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/candidates_filters.rs (target/debug/deps/candidates_filters-8866b8599e4db445)
+test connectivity_admits_paused_returns_true ... ok
+test connectivity_admits_rejects_invisible_and_accepts_others ... ok
+test cold_start_candidates_dedup_across_modalities_and_exclude_self ... ok
+test elo_window_handles_extreme_windows_without_panic ... ok
+test elo_window_returns_only_users_within_range ... ok
+test elo_window_with_huge_window_returns_all_others_in_modality ... ok
+test elo_window_zero_returns_only_users_with_exact_elo ... ok
+test shared_modality_indices_match_modalities_active ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/cron_jobs.rs (target/debug/deps/cron_jobs-1c632ad1cfda5172)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/dimensions_invariants.rs (target/debug/deps/dimensions_invariants-7ce97eab603be92e)
+test elo_dim_eleven_is_eros ... ok
+test elo_order_has_twelve_entries ... ok
+test first_eleven_modalities_match_between_orders ... ok
+test intent_excludes_eros_and_includes_gaming ... ok
+test intent_order_has_twelve_entries ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/dimensions_unit_range.rs (target/debug/deps/dimensions_unit_range-f0768f8e4a60d459)
+test academic_process_returns_unit_range ... ok
+test behavior_process_returns_unit_range ... ok
+test intent_process_returns_unit_range ... ok
+test personal_process_returns_unit_range ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/elo_decay.rs (target/debug/deps/elo_decay-e0ef1984587360bd)
+test decay_at_mean_is_noop ... ok
+test decay_grows_with_idle_days ... ok
+test decay_high_rating_pulls_down ... ok
+test decay_low_rating_pulls_up ... ok
+test decay_step_coef_zero_is_noop ... ok
+test decay_is_monotonic_toward_mean ... ok
+test decay_zero_days_is_noop ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/elo_rule.rs (target/debug/deps/elo_rule-e81ef912ae4c6282)
+test expected_score_at_equal_rating_is_half ... ok
+test chain_of_updates_stays_in_doc_range ... ok
+test expected_score_pair_sums_to_one ... ok
+test expected_score_with_400_gap_matches_doc ... ok
+test k_factor_numeric_values_match_doc ... ok
+test k_factor_uses_16_above_threshold_high ... ok
+test k_factor_uses_32_in_mid_range ... ok
+test k_factor_uses_64_below_threshold_low ... ok
+test mutual_bonus_at_equal_rating_is_eighth_k ... ok
+test mutual_bonus_is_larger_for_surprising_match ... ok
+test update_rating_like_at_equal_pulls_b_up ... ok
+test update_rating_surprising_like_moves_b_a_lot ... ok
+test update_rating_pass_at_equal_pulls_b_down ... ok
+test update_rating_uses_smaller_k_for_stable_users ... ok
+test update_rating_unsurprising_like_barely_moves_b ... ok
+test update_rating_view_is_neutral_at_equal ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/interaction_events.rs (target/debug/deps/interaction_events-bf3bbb5bdb1cbdf4)
+test action_kind_serializes_lowercase ... ok
+test action_kind_rejects_unknown_variant ... ok
+test deserializes_v1_without_events_field ... ok
+test deserializes_v2_with_events_block ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/matrix_indices.rs (target/debug/deps/matrix_indices-d71d530c4e3c6236)
+test bootstrap_from_mocks_loads_all_students ... ok
+test by_id_lookup_returns_correct_user ... ok
+test by_modality_active_contains_only_users_with_modality ... ok
+test by_modality_index_is_sorted_per_modality ... ok
+test modality_index_only_holds_users_with_that_modality_active ... ok
+test matrix_size_matches_student_repository_after_bootstrap ... ok
+test vector_present_iff_interactions_above_cold_start_threshold ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests/matrix_persistence.rs (target/debug/deps/matrix_persistence-ae723636f2df92fd)
+test detect_drift_reports_diff_when_lengths_diverge ... ok
+test detect_drift_returns_none_when_lengths_match ... ok
+test load_from_returns_not_found_when_file_absent ... ok
+test load_or_bootstrap_falls_back_when_file_missing ... ok
+test save_load_round_trip_preserves_users ... ok
+test save_to_cleans_up_tmp_file_on_success ... ok
+test save_to_creates_parent_directory_when_missing ... ok
+test schema_version_unknown_rejected ... ok
+test bootstrap_then_save_then_load_yields_identical_matches ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+     Running tests/matrix_upsert.rs (target/debug/deps/matrix_upsert-e6b4804d85d34c3d)
+test upsert_existing_user_replaces_in_place_and_bumps_version ... ok
+test upsert_new_user_appends_and_indexes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/observability.rs (target/debug/deps/observability-ba6266abbc1ee8fc)
+test init_tracing_is_idempotent ... ok
+test metric_stubs_dont_panic_without_feature ... ok
+test instrument_macros_propagate_through_pipeline_call ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/pipeline_e2e.rs (target/debug/deps/pipeline_e2e-d280ae18a242342c)
+test match_against_matrix_excludes_self_from_top_general ... ok
+test cold_start_flag_set_for_low_interactions ... ok
+test match_against_matrix_orders_top_general_by_score_desc ... ok
+test match_against_matrix_top_k_size_respects_config ... ok
+test match_against_matrix_unknown_user_returns_empty ... ok
+test match_against_matrix_is_deterministic ... ok
+test min_general_score_filters_low_scores ... ok
+test top_by_dimension_eros_only_holds_pairs_where_eros_active ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+     Running tests/pipeline_ingest.rs (target/debug/deps/pipeline_ingest-27c55a03da868bc3)
+test upsert_then_match_produces_matches_for_new_user ... ok
+test upsert_save_load_match_round_trip ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+     Running tests/pipeline_scoring.rs (target/debug/deps/pipeline_scoring-16ea1a240574425d)
+test compose_general_score_matches_golden_value_for_known_pair ... ok
+test compose_general_score_uses_eros_branch_when_both_active ... ok
+test compose_general_score_uses_general_branch_when_eros_inactive ... ok
+test gender_boost_applied_when_opposite_gender_below_threshold ... ok
+test gender_boost_not_applied_same_gender ... ok
+test gender_boost_not_applied_above_threshold ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/postgres_backend.rs (target/debug/deps/postgres_backend-c937da7ad41c596e)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replay.rs (target/debug/deps/replay-3b54909679ccb726)
+test audit_log_records_one_entry_per_event ... ok
+test like_at_equal_rating_pulls_target_up_by_32 ... ok
+test match_event_applies_symmetric_bonus ... ok
+test pass_at_equal_rating_pushes_target_down_by_32 ... ok
+test replay_empty_log_is_noop ... ok
+test replay_clamps_to_doc_range ... ok
+test unknown_modality_is_skipped ... ok
+test view_is_neutral_at_equal_rating ... ok
+test replay_is_deterministic ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/repositories_behavior.rs (target/debug/deps/repositories_behavior-621d65a626a57e2b)
+test completeness_empty_goals_deducts_one ... ok
+test completeness_full_profile_returns_one ... ok
+test completeness_gender_nr_deducts_one ... ok
+test completeness_missing_avatar_deducts_two ... ok
+test completeness_no_available_days_deducts_one ... ok
+test completeness_no_bio_deducts_one ... ok
+test completeness_one_skill_deducts_one ... ok
+test completeness_short_bio_deducts_one ... ok
+test like_reciprocity_below_minimum_sent_returns_one ... ok
+test like_reciprocity_normal_ratio_returns_one ... ok
+test like_reciprocity_ratio_at_boundary_returns_one ... ok
+test like_reciprocity_zero_received_uses_one_as_floor ... ok
+test like_reciprocity_heavy_spam_penalized ... ok
+test recent_activity_180_days_returns_zero ... ok
+test recent_activity_30_days_matches_formula ... ok
+test recent_activity_zero_days_returns_one ... ok
+test response_rate_all_replied_returns_one ... ok
+test response_rate_below_threshold_returns_default ... ok
+test response_rate_none_replied_returns_zero ... ok
+test response_rate_excludes_conversations_started_by_user ... ok
+test response_rate_partial_replied ... ok
+test response_rate_zero_received_returns_default ... ok
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/repositories_data.rs (target/debug/deps/repositories_data-ee8e79362298ef6e)
+test birth_dates_yield_valid_ages ... ok
+test interactions_cover_all_students ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/repositories_pipeline.rs (target/debug/deps/repositories_pipeline-cfa3310a160deff2)
+test final_pipeline_score_in_unit_range ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/repositories_smoke.rs (target/debug/deps/repositories_smoke-da15cec1ce7bcfb2)
+test casual_sport_frequency_deserializes_as_regular ... ok
+test gender_nr_deserializes ... ok
+test catalogs_load_non_empty ... ok
+test students_reference_known_catalog_entries ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/serve_integration.rs (target/debug/deps/serve_integration-0c15f4b44cbcf457)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sqa_formulas_dimensions.rs (target/debug/deps/sqa_formulas_dimensions-2f7bd8beb45eede7)
+test ap1_mismo_estudiante_con_study_activa_los_5_factores ... ok
+test ap2_sin_study_en_ambos_excluye_horario ... ok
+test ap4_sin_horarios_declarados_el_horario_vale_0 ... ok
+test ap3_frontera_de_decaimiento_por_semestre ... ok
+test ap6_primer_estudiante_sin_study_corta_el_and ... ok
+test ap7_minimo_teorico_coincide_con_outlier_low ... ok
+test fe_alpha_en_sus_extremos ... ok
+test fe_beta_0_5_mezcla_exacto_y_difuso ... ok
+test fe_beta_1_ignora_el_componente_difuso ... ok
+test fe_conjuntos_vacios_devuelven_0_sin_dividir_entre_cero ... ok
+test fe_jaccard_en_rango_en_ambos_sentidos ... ok
+test fe_un_conjunto_vacio_devuelve_0 ... ok
+test hallazgo_f_asim_1_f_fuzzy_no_es_simetrico ... ok
+test nu_elo_respeta_su_rango_en_los_extremos ... ok
+test nws_normaliza_por_el_peso_activo ... ok
+test nws_sin_factores_activos_devuelve_0 ... ok
+test ph1_mismo_nombre_devuelve_1 ... ok
+test ph2_elemento_fuera_del_catalogo_devuelve_0 ... ok
+test ph3_subconjunto_compartido_da_w_subset ... ok
+test ph4_solo_conjunto_compartido_da_w_set ... ok
+test ph5_nada_compartido_da_0 ... ok
+test to_set_normaliza_espacios_y_mayusculas ... ok
+test ap5_resultado_en_rango_en_el_fixture ... ok
+test vb1_cold_start_devuelve_none ... ok
+test vb2_frontera_50_interacciones_ya_no_es_cold_start ... ok
+test vb3_bucle_elo_rama_i_11_usa_likes_recibidos ... ok
+test vb4_con_deporte_competitivo_dim41_vale_1 ... ok
+test vb5_sin_deportes_dim41_vale_0 ... ok
+test vb6_y_vb7_one_hot_de_modalidades ... ok
+test vb_fronteras_de_conteos ... ok
+test vb_fronteras_de_semestre ... ok
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/sqa_http_api.rs (target/debug/deps/sqa_http_api-c7aecbb6c99e07e6)
+test it02_sin_token_401_con_www_authenticate ... ok
+test it03_token_incorrecto_401 ... ok
+test it04_esquema_basic_401 ... ok
+test it05_post_sin_token_401_antes_de_validar ... ok
+test it06_token_vacio_en_servidor_rechaza_todo ... ok
+test it01_health_200_publico_con_esquema ... ok
+test it07_matches_200_esquema_y_orden ... ok
+test it08_limit_frontera_inferior_1 ... ok
+test it10_limit_fuera_de_rango_400 ... ok
+test it11_id_no_numerico_cero_o_desbordado_400 ... ok
+test it12_id_inexistente_y_frontera_u32_max_404 ... ok
+test it09_limit_frontera_superior_100 ... ok
+test it14_post_json_mal_formado_400 ... ok
+test it15_post_campo_obligatorio_faltante_400 ... ok
+test it16_post_reglas_de_negocio_400 ... ok
+test it17_post_fronteras_validas_de_semestre_201 ... ok
+test it18_ruta_inexistente_404_y_metodo_no_permitido_405 ... ok
+test it13_post_201_location_y_encadenamiento_con_get ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+     Running tests/xlsx_export.rs (target/debug/deps/xlsx_export-9d6da3c685898ecd)
+test export_match_results_handles_empty_results ... ok
+test export_match_results_writes_valid_file ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test src/shared/repositories/special_overrides_repository.rs - shared::repositories::special_overrides_repository::_load (line 40) ... ignored
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+# Mismo comando sobre el código original (dd92e2e) SIN reloj fijo:
+test compose_general_score_matches_golden_value_for_known_pair ... FAILED
+thread 'compose_general_score_matches_golden_value_for_known_pair' (27726) panicked at tests/pipeline_scoring.rs:33:5:
+compose_general_score drifted: got 0.32539240964772487, expected 0.3698194434552963
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s

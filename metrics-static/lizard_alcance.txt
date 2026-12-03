@@ -1,0 +1,86 @@
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+      37      1    234      2      38 process@22-59@src/dimensions/personal.rs
+      18      1     79      5      18 dietary_affinity@62-79@src/dimensions/personal.rs
+      17      1     72      5      17 music_affinity@82-98@src/dimensions/personal.rs
+      16      1     65      5      16 hobbies_affinity@101-116@src/dimensions/personal.rs
+      16      1     59      5      16 sports_affinity@119-134@src/dimensions/personal.rs
+      10      2     47      1      10 effective_personality_traits@137-146@src/dimensions/personal.rs
+      16      2    102      4      17 personality_pair_score@149-165@src/dimensions/personal.rs
+      11      1     64      4      11 best_personality_match@168-178@src/dimensions/personal.rs
+       3      1     37      4       3 personality_affinity@181-183@src/dimensions/personal.rs
+      25      3    128      4      27 personality_matrix_affinity@186-212@src/dimensions/personal.rs
+       7      1     58      1       7 active_sport_names@215-221@src/dimensions/personal.rs
+       4      1     44      1       4 eta@22-25@src/dimensions/eros.rs
+       4      1     48      1       4 nu_elo@31-34@src/dimensions/eros.rs
+      25      3    227      2      37 process@40-76@src/dimensions/eros.rs
+       3      1     31      1       3 elo_proxy@79-81@src/dimensions/eros.rs
+       6      2     46      2       6 reciprocal_score@86-91@src/dimensions/eros.rs
+      52      7    566      1     111 build@30-140@src/dimensions/vector.rs
+       7      2     66      2       7 masked@147-153@src/dimensions/vector.rs
+       8      1     98      3       8 masked_distance@164-171@src/dimensions/vector.rs
+      29      1    186      2      32 process@19-50@src/dimensions/behavior.rs
+       5      1     71      2       5 recent_activity_score@59-63@src/dimensions/behavior.rs
+      16      2    205      1      18 profile_completeness_score@70-87@src/dimensions/behavior.rs
+      12      2     97      1      14 response_rate_score@95-108@src/dimensions/behavior.rs
+       9      2     78      1       9 like_reciprocity_score@116-124@src/dimensions/behavior.rs
+      38      3    218      2      48 process@20-67@src/dimensions/intent.rs
+      16      1     65      5      16 modality_affinity@72-87@src/dimensions/intent.rs
+       9      1    109      2      11 elo_match_factor@96-106@src/dimensions/intent.rs
+      20      3    133      4      20 goal_affinity@109-128@src/dimensions/intent.rs
+       6      1     63      4       6 best_goal_match@130-135@src/dimensions/intent.rs
+      16      2    102      4      16 goal_pair_score@137-152@src/dimensions/intent.rs
+       4      2     57      2       4 eros_active@157-160@src/dimensions/intent.rs
+       8      3     75      3       8 connectivity_multiplier@170-177@src/dimensions/intent.rs
+       3      1     31      1       3 elo_proxy@183-185@src/dimensions/intent.rs
+      48      4    266      2      52 process@22-73@src/dimensions/academic.rs
+      10      1     99      3      10 get_area_relation@77-86@src/dimensions/academic.rs
+       7      2     46      3       7 major_affinity@89-95@src/dimensions/academic.rs
+       7      1    104      3       7 semester_affinity@99-105@src/dimensions/academic.rs
+      16      1     65      5      16 skill_affinity@107-122@src/dimensions/academic.rs
+      16      1     65      5      16 research_affinity@124-139@src/dimensions/academic.rs
+      27      3    168      4      28 schedule_affinity@151-178@src/dimensions/academic.rs
+       7      1     81      4       7 apply_decay@20-26@src/elo/decay.rs
+       3      1     14      1       3 as_f64@26-28@src/elo/rule.rs
+       3      1     12      1       3 as_u8@30-32@src/elo/rule.rs
+      10      3     52      3      10 k_factor@39-48@src/elo/rule.rs
+       4      1     44      2       4 expected_score@52-55@src/elo/rule.rs
+       3      1     36      4       3 update_rating@63-65@src/elo/rule.rs
+       4      1     56      3       4 mutual_bonus@72-75@src/elo/rule.rs
+       5      1     39      1       5 parse_utc@4-8@src/shared/formulas/date_utils.rs
+       3      1     36      2       3 days_since@11-13@src/shared/formulas/date_utils.rs
+       7      1     62      0       7 effective_now@17-23@src/shared/formulas/date_utils.rs
+      16      2    126      2      19 normalize_weighted_score@9-27@src/shared/formulas/normalize_weighted_score.rs
+      11      2    111      3      11 f_exact@31-41@src/shared/formulas/adjusted_jaccard.rs
+      15      5    141      4      15 pair_hierarchy@44-58@src/shared/formulas/adjusted_jaccard.rs
+      20      2    120      4      20 f_fuzzy@61-80@src/shared/formulas/adjusted_jaccard.rs
+      12      1     84      6      12 jaccard@87-98@src/shared/formulas/adjusted_jaccard.rs
+       3      1     42      1       3 to_set@100-102@src/shared/formulas/adjusted_jaccard.rs
+16 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+    187      16.0     1.4       85.9        11     src/dimensions/personal.rs
+     45       8.4     1.6       79.2         5     src/dimensions/eros.rs
+     77      22.3     3.3      243.3         3     src/dimensions/vector.rs
+     79      14.2     1.6      127.4         5     src/dimensions/behavior.rs
+     28       0.0     0.0        0.0         0     src/dimensions/modalities.rs
+    128      13.3     1.9       94.8         9     src/dimensions/intent.rs
+    140      18.7     1.9      116.1         7     src/dimensions/academic.rs
+      7       0.0     0.0        0.0         0     src/dimensions/mod.rs
+      7       7.0     1.0       81.0         1     src/elo/decay.rs
+     21       0.0     0.0        0.0         0     src/elo/audit.rs
+      6       0.0     0.0        0.0         0     src/elo/mod.rs
+     37       4.5     1.3       35.7         6     src/elo/rule.rs
+     16       5.0     1.0       45.7         3     src/shared/formulas/date_utils.rs
+     16      16.0     2.0      126.0         1     src/shared/formulas/normalize_weighted_score.rs
+     68      12.2     2.2       99.6         5     src/shared/formulas/adjusted_jaccard.rs
+      3       0.0     0.0        0.0         0     src/shared/formulas/mod.rs
+
+===============================================================================================================
+No thresholds exceeded (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100)
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+       865      13.1     1.7       97.0       56            0      0.00    0.00

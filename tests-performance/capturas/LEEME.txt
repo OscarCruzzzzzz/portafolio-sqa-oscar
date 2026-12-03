@@ -1,0 +1,3 @@
+Capturas del dashboard "Trama SQA" de Grafana (k6 + InfluxDB):
+  1_antes_dashboard.png / 2_antes_detalle.png     -> versión sin optimizar
+  3_despues_dashboard.png / 4_despues_detalle.png -> versión con el commit perf

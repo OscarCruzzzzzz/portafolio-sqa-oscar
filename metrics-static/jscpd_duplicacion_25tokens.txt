@@ -1,0 +1,30 @@
+Clone found (rust)
+ - academic.rs [107:18 - 115:21] (9 lines, 38 tokens)
+   academic.rs [124:21 - 132:21]
+Clone found (rust)
+ - behavior.rs [21:42 - 26:8] (6 lines, 27 tokens)
+   eros.rs [46:29 - 50:88]
+Clone found (rust)
+ - intent.rs [143:24 - 148:28] (6 lines, 28 tokens)
+   personal.rs [156:36 - 161:28]
+Clone found (rust)
+ - modalities.rs [17:29 - 28:16] (12 lines, 31 tokens)
+   modalities.rs [34:32 - 45:16]
+Clone found (rust)
+ - personal.rs [62:20 - 70:22] (9 lines, 38 tokens)
+   personal.rs [82:18 - 90:22]
+Clone found (rust)
+ - personal.rs [64:8 - 70:18] (7 lines, 29 tokens)
+   personal.rs [103:7 - 109:18]
+Clone found (rust)
+ - personal.rs [101:20 - 109:10] (9 lines, 33 tokens)
+   personal.rs [119:19 - 127:10]
+┌────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐
+│ Format │ Files analyzed │ Total lines │ Total tokens │ Clones found │ Duplicated lines │ Duplicated tokens │
+├────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ rust   │ 15             │ 1334        │ 6729         │ 7            │ 58 (4.35%)       │ 224 (3.33%)       │
+├────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ Total: │ 15             │ 1334        │ 6729         │ 7            │ 58 (4.35%)       │ 224 (3.33%)       │
+└────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘
+Found 7 clones.
+time: 8.421ms

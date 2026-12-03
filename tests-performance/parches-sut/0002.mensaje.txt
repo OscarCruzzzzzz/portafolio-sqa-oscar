@@ -1,0 +1,9 @@
+test(sqa): pruebas de caja blanca (formulas/dimensions) y de contrato HTTP; fija el reloj de las pruebas
+
+- tests/sqa_formulas_dimensions.rs: caminos independientes de pair_hierarchy,
+  vector::build y academic::process, y valores frontera.
+- tests/sqa_http_api.rs: contrato de la API (200/201/400/401/404/405).
+- Makefile y CI fijan TRAMA_NOW_OVERRIDE: el test dorado de
+  pipeline_scoring dependía de la fecha del sistema.
+- examples/: micro-benchmark por dimensión y medición de asimetría.
+

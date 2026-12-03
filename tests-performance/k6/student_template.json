@@ -1,0 +1,67 @@
+{
+  "id": 1,
+  "display_name": "k6 user",
+  "major": "BIEM",
+  "area": "ENG",
+  "minor": null,
+  "birth_date": "2008-09-08",
+  "semester": 4,
+  "bio": "Me fascina la ingeniería de procesos y la optimización de sistemas. Busco compañeros con mentalidad analítica.",
+  "gender": "M",
+  "modalities": [
+    "startup",
+    "study",
+    "social",
+    "volunteer"
+  ],
+  "skills": [
+    "Power Systems",
+    "Heritage Conservation",
+    "Manufacturing Processes",
+    "Econometrics"
+  ],
+  "research_interests": [
+    "strength training"
+  ],
+  "available_days": [
+    "fri_pm",
+    "sat_pm",
+    "tue_pm"
+  ],
+  "goals": [
+    "Competition Team"
+  ],
+  "connectivity_state": "active",
+  "hobbies": [
+    "Wine Appreciation",
+    "Drawing"
+  ],
+  "sports": [],
+  "diet": [
+    "carnivoro"
+  ],
+  "personality_traits": [
+    "líder",
+    "creativo",
+    "metódico",
+    "organizado"
+  ],
+  "music_genres": [
+    "trap"
+  ],
+  "languages": [
+    {
+      "lang": "english",
+      "level": "basic"
+    },
+    {
+      "lang": "russian",
+      "level": "advanced"
+    }
+  ],
+  "special": false,
+  "is_verified": true,
+  "status": "active",
+  "id_campus": "UAO",
+  "avatar_url": "assets/avatars/0001.jpg"
+}

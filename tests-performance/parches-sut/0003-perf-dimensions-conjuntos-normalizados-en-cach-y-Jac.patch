@@ -1,0 +1,525 @@
+From b3fdf23b0f1cab8f94a7534ca637a41d8aca3edb Mon Sep 17 00:00:00 2001
+From: Oscar <oscar@local>
+Date: Wed, 2 Dec 2026 23:33:51 -0600
+Subject: [PATCH 3/3] =?UTF-8?q?perf(dimensions):=20conjuntos=20normalizado?=
+ =?UTF-8?q?s=20en=20cach=C3=A9=20y=20Jaccard=20difuso=20sin=20b=C3=BAsqued?=
+ =?UTF-8?q?as=20repetidas?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Causa raíz (callgrind): 38 % de las instrucciones del scoring se iban en
+adjusted_jaccard::jaccard, 28.5 % en hashing SipHash de &str y 25.6 % en
+to_set. Cada par
+reconstruía ~20 HashSet<String> (to_set + to_lowercase) y pair_hierarchy
+buscaba en el catálogo dos veces por cada combinación (a, b).
+
+- shared/structures/features.rs: NormalizedFeatures se calcula una vez por
+  Student (OnceLock, no se serializa; el clon empieza vacío).
+- adjusted_jaccard::f_fuzzy resuelve cada elemento en el catálogo una sola
+  vez y corta el bucle interno al encontrar 1.0.
+- jaccard omite f_fuzzy cuando beta >= 1 (término multiplicado por cero).
+
+Resultado numérico idéntico: test dorado y checksums sin cambio.
+Instrucciones del micro-benchmark: 2 486 529 843 -> 1 259 317 970 (-49.4 %).
+---
+ src/dimensions/academic.rs              | 17 +++--
+ src/dimensions/eros.rs                  |  3 +-
+ src/dimensions/intent.rs                | 21 +++---
+ src/dimensions/personal.rs              | 37 ++++------
+ src/shared/formulas/adjusted_jaccard.rs | 40 +++++++++--
+ src/shared/structures/features.rs       | 94 +++++++++++++++++++++++++
+ src/shared/structures/mod.rs            |  1 +
+ src/shared/structures/student.rs        | 11 +++
+ tests/repositories_behavior.rs          |  1 +
+ 9 files changed, 174 insertions(+), 51 deletions(-)
+ create mode 100644 src/shared/structures/features.rs
+
+diff --git a/src/dimensions/academic.rs b/src/dimensions/academic.rs
+index 8b2eb51..be1f3ca 100644
+--- a/src/dimensions/academic.rs
++++ b/src/dimensions/academic.rs
+@@ -6,7 +6,7 @@
+ //! the meaning of `α` / `β`.
+ 
+ use crate::config::{AcademicConfig, config};
+-use crate::shared::formulas::adjusted_jaccard::{JaccardHierarchy, jaccard, to_set};
++use crate::shared::formulas::adjusted_jaccard::{JaccardHierarchy, jaccard};
+ use crate::shared::formulas::normalize_weighted_score::normalize_weighted_score;
+ use crate::shared::repositories::{
+     academic_repository, research_interest_catalog_repository, skill_catalog_repository,
+@@ -27,8 +27,7 @@ pub fn process(student1: &Student, student2: &Student) -> f64 {
+     let research_catalog: &Catalog = research_interest_catalog_repository::load();
+ 
+     // f_hora is active only when both students share the `study` modality (spec §2.1)
+-    let both_study = student1.modalities.contains(&"study".to_string())
+-        && student2.modalities.contains(&"study".to_string());
++    let both_study = student1.features().has_study && student2.features().has_study;
+ 
+     let factors = [
+         (
+@@ -112,8 +111,8 @@ fn skill_affinity(
+     hier: JaccardHierarchy,
+ ) -> f64 {
+     jaccard(
+-        &to_set(&s1.skills),
+-        &to_set(&s2.skills),
++        &s1.features().skills,
++        &s2.features().skills,
+         cat,
+         cfg.skills_alpha,
+         cfg.skills_beta,
+@@ -129,8 +128,8 @@ fn research_affinity(
+     hier: JaccardHierarchy,
+ ) -> f64 {
+     jaccard(
+-        &to_set(&s1.research_interests),
+-        &to_set(&s2.research_interests),
++        &s1.features().research_interests,
++        &s2.features().research_interests,
+         cat,
+         cfg.research_alpha,
+         cfg.research_beta,
+@@ -168,8 +167,8 @@ fn schedule_affinity(
+         complements: HashMap::new(),
+     });
+     jaccard(
+-        &to_set(&s1.available_days),
+-        &to_set(&s2.available_days),
++        &s1.features().available_days,
++        &s2.features().available_days,
+         empty,
+         cfg.schedule_alpha,
+         cfg.schedule_beta,
+diff --git a/src/dimensions/eros.rs b/src/dimensions/eros.rs
+index b4ffb5d..458edef 100644
+--- a/src/dimensions/eros.rs
++++ b/src/dimensions/eros.rs
+@@ -38,8 +38,7 @@ pub fn nu_elo(elo_rating: f64) -> f64 {
+ /// Since actual per-modality Elo is not persisted in the mock, we derive a
+ /// proxy Elo from interaction data (likes received scale rating above baseline).
+ pub fn process(student1: &Student, student2: &Student) -> Option<f64> {
+-    let eros = "eros".to_string();
+-    if !student1.modalities.contains(&eros) || !student2.modalities.contains(&eros) {
++    if !student1.features().has_eros || !student2.features().has_eros {
+         return None;
+     }
+ 
+diff --git a/src/dimensions/intent.rs b/src/dimensions/intent.rs
+index b140e59..11e9584 100644
+--- a/src/dimensions/intent.rs
++++ b/src/dimensions/intent.rs
+@@ -9,7 +9,7 @@
+ //! Spec: matching_input §2.3, elo-vector-math §9.
+ 
+ use crate::config::{IntentConfig, config};
+-use crate::shared::formulas::adjusted_jaccard::{JaccardHierarchy, jaccard, to_set};
++use crate::shared::formulas::adjusted_jaccard::{JaccardHierarchy, jaccard};
+ use crate::shared::formulas::normalize_weighted_score::normalize_weighted_score;
+ use crate::shared::repositories::{goal_catalog_repository, modality_catalog_repository};
+ use crate::shared::structures::default_catalog::Catalog;
+@@ -77,8 +77,8 @@ fn modality_affinity(
+     hier: JaccardHierarchy,
+ ) -> f64 {
+     jaccard(
+-        &to_set(&s1.modalities),
+-        &to_set(&s2.modalities),
++        &s1.features().modalities,
++        &s2.features().modalities,
+         cat,
+         cfg.modality_alpha,
+         cfg.modality_beta,
+@@ -107,19 +107,19 @@ fn elo_match_factor(s1: &Student, s2: &Student) -> f64 {
+ 
+ /// f_goal — Goal compatibility via complement matrix. Spec: matching_input §2.3.
+ fn goal_affinity(s1: &Student, s2: &Student, cat: &Catalog, cfg: &IntentConfig) -> f64 {
+-    let goals1 = to_set(&s1.goals);
+-    let goals2 = to_set(&s2.goals);
+-    let union_len = goals1.union(&goals2).count();
++    let goals1 = &s1.features().goals;
++    let goals2 = &s2.features().goals;
++    let union_len = goals1.union(goals2).count();
+     if union_len == 0 {
+         return 0.0;
+     }
+     goals1
+-        .union(&goals2)
++        .union(goals2)
+         .map(|goal| {
+             let other = if goals1.contains(goal) {
+-                &goals2
++                goals2
+             } else {
+-                &goals1
++                goals1
+             };
+             best_goal_match(goal, other, cat, cfg)
+         })
+@@ -155,8 +155,7 @@ fn goal_pair_score(left: &str, right: &str, cat: &Catalog, cfg: &IntentConfig) -
+ 
+ /// Returns true when both users have `eros` in their active modalities.
+ fn eros_active(s1: &Student, s2: &Student) -> bool {
+-    let eros = "eros";
+-    s1.modalities.iter().any(|m| m == eros) && s2.modalities.iter().any(|m| m == eros)
++    s1.features().has_eros && s2.features().has_eros
+ }
+ 
+ /// δ_con — Connectivity-state multiplier. Spec: matching_input §2.3 / todo.md §Intent.
+diff --git a/src/dimensions/personal.rs b/src/dimensions/personal.rs
+index b8b1f54..9c3854c 100644
+--- a/src/dimensions/personal.rs
++++ b/src/dimensions/personal.rs
+@@ -4,14 +4,14 @@
+ //! the explicit complement matrix from `personality_trait_catalog.json`.
+ 
+ use crate::config::{PersonalConfig, config};
+-use crate::shared::formulas::adjusted_jaccard::{JaccardHierarchy, jaccard, to_set};
++use crate::shared::formulas::adjusted_jaccard::{JaccardHierarchy, jaccard};
+ use crate::shared::formulas::normalize_weighted_score::normalize_weighted_score;
+ use crate::shared::repositories::{
+     diet_catalog_repository, hobby_catalog_repository, music_genre_catalog_repository,
+     personality_trait_catalog_repository, sport_catalog_repository,
+ };
+ use crate::shared::structures::default_catalog::Catalog;
+-use crate::shared::structures::student::{SportFrequency, Student};
++use crate::shared::structures::student::Student;
+ use log::error;
+ use std::collections::HashSet;
+ 
+@@ -67,8 +67,8 @@ fn dietary_affinity(
+     hier: JaccardHierarchy,
+ ) -> f64 {
+     jaccard(
+-        &to_set(&_s1.diet),
+-        &to_set(&_s2.diet),
++        &_s1.features().diet,
++        &_s2.features().diet,
+         cat,
+         cfg.diet_alpha,
+         cfg.diet_beta,
+@@ -87,8 +87,8 @@ fn music_affinity(
+     hier: JaccardHierarchy,
+ ) -> f64 {
+     jaccard(
+-        &to_set(&_s1.music_genres),
+-        &to_set(&_s2.music_genres),
++        &_s1.features().music_genres,
++        &_s2.features().music_genres,
+         cat,
+         cfg.music_alpha,
+         cfg.music_beta,
+@@ -106,8 +106,8 @@ fn hobbies_affinity(
+     hier: JaccardHierarchy,
+ ) -> f64 {
+     jaccard(
+-        &to_set(&s1.hobbies),
+-        &to_set(&s2.hobbies),
++        &s1.features().hobbies,
++        &s2.features().hobbies,
+         cat,
+         cfg.hobbies_alpha,
+         cfg.hobbies_beta,
+@@ -124,8 +124,8 @@ fn sports_affinity(
+     hier: JaccardHierarchy,
+ ) -> f64 {
+     jaccard(
+-        &active_sport_names(s1),
+-        &active_sport_names(s2),
++        &s1.features().active_sports,
++        &s2.features().active_sports,
+         cat,
+         cfg.sports_alpha,
+         cfg.sports_beta,
+@@ -134,7 +134,7 @@ fn sports_affinity(
+ }
+ 
+ /// Returns the student's traits
+-fn effective_personality_traits(student: &Student) -> HashSet<String> {
++fn effective_personality_traits(student: &Student) -> &HashSet<String> {
+     if student.personality_traits.is_empty() {
+         error!(
+             "Student {} has no personality traits, using default profile",
+@@ -142,7 +142,7 @@ fn effective_personality_traits(student: &Student) -> HashSet<String> {
+         );
+         panic!();
+     }
+-    to_set(&student.personality_traits)
++    &student.features().personality_traits
+ }
+ 
+ /// Returns `cfg.same_trait_score` for equal traits and looks up explicit complements otherwise.
+@@ -191,14 +191,14 @@ fn personality_matrix_affinity(
+ ) -> f64 {
+     let traits1 = effective_personality_traits(s1);
+     let traits2 = effective_personality_traits(s2);
+-    let union_len = traits1.union(&traits2).count();
++    let union_len = traits1.union(traits2).count();
+ 
+     if union_len == 0 {
+         return 0.0;
+     }
+ 
+     traits1
+-        .union(&traits2)
++        .union(traits2)
+         .map(|trait_name| {
+             let other_traits = if traits1.contains(trait_name) {
+                 &traits2
+@@ -210,12 +210,3 @@ fn personality_matrix_affinity(
+         .sum::<f64>()
+         / union_len as f64
+ }
+-
+-/// Only regular or competitive sports contribute to the affinity calculation.
+-fn active_sport_names(s: &Student) -> HashSet<String> {
+-    s.sports
+-        .iter()
+-        .filter(|e| e.frequency >= SportFrequency::Regular)
+-        .map(|e| e.sport.trim().to_lowercase())
+-        .collect()
+-}
+diff --git a/src/shared/formulas/adjusted_jaccard.rs b/src/shared/formulas/adjusted_jaccard.rs
+index 0ed79a2..2fff321 100644
+--- a/src/shared/formulas/adjusted_jaccard.rs
++++ b/src/shared/formulas/adjusted_jaccard.rs
+@@ -14,7 +14,7 @@
+ //! `flatten_*` helpers in `dimensions::*` and the catalog repositories
+ //! both lowercase their inputs/keys.
+ 
+-use crate::shared::structures::default_catalog::Catalog;
++use crate::shared::structures::default_catalog::{Catalog, Parameter};
+ use std::collections::HashSet;
+ 
+ /// Hierarchical partial credits for fuzzy matches. Provided by the caller so
+@@ -41,11 +41,21 @@ fn f_exact(ka: &HashSet<String>, kb: &HashSet<String>, alpha: f64) -> f64 {
+ }
+ 
+ /// Hierarchical similarity between two Parameter names. See module-level docs.
+-fn pair_hierarchy(a: &str, b: &str, catalog: &Catalog, hier: JaccardHierarchy) -> f64 {
++///
++/// `ea` / `eb` are the catalog entries of `a` / `b`, already resolved by the
++/// caller (see [`f_fuzzy`]) so the catalog is hashed once per item instead of
++/// once per pair.
++fn pair_hierarchy(
++    a: &str,
++    ea: Option<&Parameter>,
++    b: &str,
++    eb: Option<&Parameter>,
++    hier: JaccardHierarchy,
++) -> f64 {
+     if a == b {
+         return 1.0;
+     }
+-    let (Some(ea), Some(eb)) = (catalog.parameters.get(a), catalog.parameters.get(b)) else {
++    let (Some(ea), Some(eb)) = (ea, eb) else {
+         return 0.0;
+     };
+     if ea.subsets.iter().any(|s| eb.subsets.contains(s)) {
+@@ -58,6 +68,10 @@ fn pair_hierarchy(a: &str, b: &str, catalog: &Catalog, hier: JaccardHierarchy) -
+ }
+ 
+ /// Categorical fallback component. See module-level docs.
++///
++/// Each item of `kb` is looked up in the catalog once, up front; the
++/// O(|A|·|B|) loop only compares already-resolved entries. The inner loop
++/// stops as soon as it finds an exact match (1.0 is the maximum possible).
+ fn f_fuzzy(
+     ka: &HashSet<String>,
+     kb: &HashSet<String>,
+@@ -68,12 +82,22 @@ fn f_fuzzy(
+     if union_len == 0 {
+         return 0.0;
+     }
++    let resolved_b: Vec<(&str, Option<&Parameter>)> = kb
++        .iter()
++        .map(|b| (b.as_str(), catalog.parameters.get(b)))
++        .collect();
+     let sum_max: f64 = ka
+         .iter()
+         .map(|a| {
+-            kb.iter()
+-                .map(|b| pair_hierarchy(a, b, catalog, hier))
+-                .fold(0.0, f64::max)
++            let ea = catalog.parameters.get(a);
++            let mut best = 0.0_f64;
++            for &(b, eb) in &resolved_b {
++                best = best.max(pair_hierarchy(a, ea, b, eb, hier));
++                if best >= 1.0 {
++                    break;
++                }
++            }
++            best
+         })
+         .sum();
+     sum_max / union_len as f64
+@@ -93,6 +117,10 @@ pub fn jaccard(
+     hier: JaccardHierarchy,
+ ) -> f64 {
+     let exact = f_exact(ka, kb, alpha);
++    // With β = 1 the fuzzy term is multiplied by zero: skip computing it.
++    if beta >= 1.0 {
++        return beta * exact;
++    }
+     let fuzzy = f_fuzzy(ka, kb, catalog, hier);
+     (beta * exact) + ((1.0 - beta) * fuzzy)
+ }
+diff --git a/src/shared/structures/features.rs b/src/shared/structures/features.rs
+new file mode 100644
+index 0000000..ad255a9
+--- /dev/null
++++ b/src/shared/structures/features.rs
+@@ -0,0 +1,94 @@
++//! Conjuntos normalizados (trim + lowercase) de un `Student`, calculados una
++//! sola vez y reutilizados en cada par que se puntúa.
++//!
++//! Antes de este módulo, cada dimensión llamaba `to_set(&s.campo)` para los dos
++//! estudiantes de cada par: en una consulta de 1000 candidatos eso son decenas
++//! de miles de `HashSet<String>` y `String` nuevos, aunque los datos del
++//! usuario no cambian entre pares ni entre consultas.
++//!
++//! Invariante: un `Student` no se modifica después de leer `features()`. El
++//! `Clone` del caché devuelve un caché vacío, así que clonar y mutar (lo que
++//! hacen `upsert` y los helpers de tests) sigue siendo seguro.
++
++use std::collections::HashSet;
++use std::fmt;
++use std::sync::OnceLock;
++
++use super::student::{SportFrequency, Student};
++use crate::shared::formulas::adjusted_jaccard::to_set;
++
++/// Conjuntos ya normalizados que consumen las dimensiones.
++#[derive(Debug)]
++pub struct NormalizedFeatures {
++    pub skills: HashSet<String>,
++    pub research_interests: HashSet<String>,
++    pub available_days: HashSet<String>,
++    pub modalities: HashSet<String>,
++    pub goals: HashSet<String>,
++    pub hobbies: HashSet<String>,
++    /// Deportes con frecuencia `Regular` o `Competitive`.
++    pub active_sports: HashSet<String>,
++    pub diet: HashSet<String>,
++    pub music_genres: HashSet<String>,
++    pub personality_traits: HashSet<String>,
++    /// `true` si `modalities` contiene exactamente `"eros"` (sin normalizar,
++    /// igual que la comparación original).
++    pub has_eros: bool,
++    /// `true` si `modalities` contiene exactamente `"study"`.
++    pub has_study: bool,
++}
++
++impl NormalizedFeatures {
++    pub fn from_student(s: &Student) -> Self {
++        Self {
++            skills: to_set(&s.skills),
++            research_interests: to_set(&s.research_interests),
++            available_days: to_set(&s.available_days),
++            modalities: to_set(&s.modalities),
++            goals: to_set(&s.goals),
++            hobbies: to_set(&s.hobbies),
++            active_sports: s
++                .sports
++                .iter()
++                .filter(|e| e.frequency >= SportFrequency::Regular)
++                .map(|e| e.sport.trim().to_lowercase())
++                .collect(),
++            diet: to_set(&s.diet),
++            music_genres: to_set(&s.music_genres),
++            personality_traits: to_set(&s.personality_traits),
++            has_eros: s.modalities.iter().any(|m| m == "eros"),
++            has_study: s.modalities.iter().any(|m| m == "study"),
++        }
++    }
++}
++
++/// Caché perezoso de [`NormalizedFeatures`]. No se serializa.
++#[derive(Default)]
++pub struct FeatureCache(OnceLock<NormalizedFeatures>);
++
++impl FeatureCache {
++    pub fn get_or_compute(&self, s: &Student) -> &NormalizedFeatures {
++        self.0.get_or_init(|| NormalizedFeatures::from_student(s))
++    }
++
++    pub fn is_computed(&self) -> bool {
++        self.0.get().is_some()
++    }
++}
++
++impl Clone for FeatureCache {
++    /// Un clon empieza sin caché: el clon puede mutarse antes de usarse.
++    fn clone(&self) -> Self {
++        Self::default()
++    }
++}
++
++impl fmt::Debug for FeatureCache {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.write_str(if self.is_computed() {
++            "FeatureCache(computed)"
++        } else {
++            "FeatureCache(empty)"
++        })
++    }
++}
+diff --git a/src/shared/structures/mod.rs b/src/shared/structures/mod.rs
+index 6a32856..550f66e 100644
+--- a/src/shared/structures/mod.rs
++++ b/src/shared/structures/mod.rs
+@@ -1,4 +1,5 @@
+ pub mod academic;
+ pub mod default_catalog;
++pub mod features;
+ pub mod interaction;
+ pub mod student;
+diff --git a/src/shared/structures/student.rs b/src/shared/structures/student.rs
+index 31c9d9f..5541ca8 100644
+--- a/src/shared/structures/student.rs
++++ b/src/shared/structures/student.rs
+@@ -1,5 +1,7 @@
+ use serde::{Deserialize, Serialize};
+ 
++use super::features::{FeatureCache, NormalizedFeatures};
++
+ #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+ #[serde(rename_all = "lowercase")]
+ pub enum StudentStatus {
+@@ -82,6 +84,10 @@ pub struct Student {
+     pub status: StudentStatus,
+     pub id_campus: String,
+     pub avatar_url: String,
++
++    /// Conjuntos normalizados calculados una vez (ver `features.rs`).
++    #[serde(skip)]
++    pub features: FeatureCache,
+ }
+ 
+ #[derive(Deserialize, Debug)]
+@@ -90,6 +96,11 @@ pub struct StudentsFile {
+ }
+ 
+ impl Student {
++    /// Conjuntos normalizados del estudiante (se calculan en el primer uso).
++    pub fn features(&self) -> &NormalizedFeatures {
++        self.features.get_or_compute(self)
++    }
++
+     pub fn age(&self, now: chrono::DateTime<chrono::Utc>) -> u8 {
+         use chrono::Datelike;
+         let bd = chrono::NaiveDate::parse_from_str(&self.birth_date, "%Y-%m-%d")
+diff --git a/tests/repositories_behavior.rs b/tests/repositories_behavior.rs
+index e346404..8a9b2f1 100644
+--- a/tests/repositories_behavior.rs
++++ b/tests/repositories_behavior.rs
+@@ -39,6 +39,7 @@ fn full_student() -> Student {
+         status: StudentStatus::Active,
+         id_campus: "UAO".to_string(),
+         avatar_url: "assets/avatars/0999.jpg".to_string(),
++        features: Default::default(),
+     }
+ }
+ 
+-- 
+2.43.0
+

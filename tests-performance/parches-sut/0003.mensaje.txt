@@ -1,0 +1,17 @@
+perf(dimensions): conjuntos normalizados en caché y Jaccard difuso sin búsquedas repetidas
+
+Causa raíz (callgrind): 38 % de las instrucciones del scoring se iban en
+adjusted_jaccard::jaccard, 28.5 % en hashing SipHash de &str y 25.6 % en
+to_set. Cada par
+reconstruía ~20 HashSet<String> (to_set + to_lowercase) y pair_hierarchy
+buscaba en el catálogo dos veces por cada combinación (a, b).
+
+- shared/structures/features.rs: NormalizedFeatures se calcula una vez por
+  Student (OnceLock, no se serializa; el clon empieza vacío).
+- adjusted_jaccard::f_fuzzy resuelve cada elemento en el catálogo una sola
+  vez y corta el bucle interno al encontrar 1.0.
+- jaccard omite f_fuzzy cuando beta >= 1 (término multiplicado por cero).
+
+Resultado numérico idéntico: test dorado y checksums sin cambio.
+Instrucciones del micro-benchmark: 2 486 529 843 -> 1 259 317 970 (-49.4 %).
+

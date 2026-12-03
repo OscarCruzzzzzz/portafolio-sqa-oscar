@@ -1,0 +1,282 @@
+Crate:     astral-tokio-tar
+Version:   0.5.6
+Title:     PAX Header Desynchronization in astral-tokio-tar
+Date:      2026-04-27
+ID:        RUSTSEC-2026-0112
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0112
+Solution:  Upgrade to >=0.6.1 (patched)
+
+Crate:     astral-tokio-tar
+Version:   0.5.6
+Title:     `unpack_in` can chmod arbitrary directories by following symlinks
+Date:      2026-04-27
+ID:        RUSTSEC-2026-0113
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0113
+Solution:  Upgrade to >=0.6.1 (patched)
+
+Crate:     astral-tokio-tar
+Version:   0.5.6
+Title:     PAX Header Desynchronization in astral-tokio-tar
+Date:      2026-05-18
+ID:        RUSTSEC-2026-0145
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0145
+Solution:  Upgrade to >=0.6.2 (patched)
+
+Crate:     astral-tokio-tar
+Version:   0.5.6
+Title:     Insufficient validation of PAX extensions during extraction
+Date:      2026-03-17
+ID:        RUSTSEC-2026-0066
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0066
+Severity:  1.7 (low)
+Solution:  Upgrade to >=0.6.0 (patched)
+
+Crate:     crossbeam-epoch
+Version:   0.9.18
+Title:     Invalid pointer dereference in `fmt::Pointer` impl for `Atomic` and `Shared` when the underlying pointer is invalid
+Date:      2026-07-06
+ID:        RUSTSEC-2026-0204
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0204
+Solution:  Upgrade to >=0.9.20 (patched)
+
+Crate:     h2
+Version:   0.4.14
+Title:     h2 unbounded empty DATA frames
+Date:      2026-08-17
+ID:        RUSTSEC-2026-0258
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0258
+Solution:  Upgrade to >=0.4.16 (patched)
+
+Crate:     libsqlite3-sys
+Version:   0.30.1
+Title:     `libsqlite3-sys` via C SQLite CVE-2026-119375
+Date:      2026-10-30
+ID:        RUSTSEC-2026-0459
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0459
+Severity:  6.8 (medium)
+Solution:  Upgrade to >=0.39.0 (patched)
+
+Crate:     rsa
+Version:   0.9.10
+Title:     Marvin Attack: potential key recovery through timing sidechannels
+Date:      2023-11-22
+ID:        RUSTSEC-2023-0071
+URL:       https://rustsec.org/advisories/RUSTSEC-2023-0071
+Severity:  5.9 (medium)
+Solution:  Upgrade to >=0.10.0 (patched)
+
+Crate:     rustls
+Version:   0.23.40
+Title:     TLS 1.3 handshake messages incorrectly accepted across encryption level boundaries
+Date:      2026-09-14
+ID:        RUSTSEC-2026-0285
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0285
+Severity:  5.3 (medium)
+Solution:  Upgrade to >=0.23.45 (patched)
+
+Crate:     rustls
+Version:   0.23.40
+Title:     Brotli certificate decompression can allocate up to 1 GiB before authentication
+Date:      2026-10-14
+ID:        RUSTSEC-2026-0348
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0348
+Severity:  3.7 (low)
+Solution:  Upgrade to >=0.23.46 (patched)
+
+Crate:     rustls
+Version:   0.23.40
+Title:     `Debug` impls for client session values expose TLS secrets
+Date:      2026-10-14
+ID:        RUSTSEC-2026-0346
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0346
+Severity:  4 (medium)
+Solution:  Upgrade to >=0.23.46 (patched)
+
+Crate:     rustls
+Version:   0.23.40
+Title:     Unauthenticated ServerHello can downgrade later connections to classical key exchange
+Date:      2026-10-14
+ID:        RUSTSEC-2026-0349
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0349
+Severity:  3.7 (low)
+Solution:  Upgrade to >=0.23.46 (patched)
+
+Crate:     rustls-webpki
+Version:   0.103.13
+Title:     Certificate verification may accept distrusted intermediates
+Date:      2026-10-20
+ID:        RUSTSEC-2026-0382
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0382
+Solution:  Upgrade to >=0.103.16, <0.104.0-alpha.1 OR >=0.104.0-alpha.8 (patched)
+
+Crate:     url
+Version:   2.5.8
+Title:     Stack overflow in `Url::origin()` on nested `blob:` URLs
+Date:      2026-11-20
+ID:        RUSTSEC-2026-0592
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0592
+Solution:  Upgrade to >=2.5.9 (patched)
+
+Crate:     zip
+Version:   7.2.0
+Title:     `ZipStreamReader` extracts entries under local-header names that can differ from the central directory
+Date:      2026-10-17
+ID:        RUSTSEC-2026-0548
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0548
+Solution:  Upgrade to >=9.0.5 (patched)
+
+Crate:     zip
+Version:   7.2.0
+Title:     `ZipArchive::extract` can write outside the destination through absolute or chained symlink targets
+Date:      2026-10-22
+ID:        RUSTSEC-2026-0546
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0546
+Severity:  7.4 (high)
+Solution:  Upgrade to >=9.0.0 (patched)
+
+Crate:     zip
+Version:   7.2.0
+Title:     AES entries returned without checking their authentication code when the data ends early or is empty
+Date:      2026-10-22
+ID:        RUSTSEC-2026-0545
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0545
+Severity:  6.5 (medium)
+Solution:  Upgrade to >=9.0.0 (patched)
+
+Crate:     zip
+Version:   7.2.0
+Title:     zip: `ZipArchive::extract` creates symbolic links whose attacker-controlled targets are outside the destination directory
+Date:      2026-10-09
+ID:        RUSTSEC-2026-0368
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0368
+Solution:  Upgrade to >=9.0.0 (patched)
+
+Crate:     zip
+Version:   7.2.0
+Title:     ZipStreamReader::extract() and ZipArchive::extract() apply Unix permissions through symlinks without confining the target
+Date:      2026-10-10
+ID:        RUSTSEC-2026-0369
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0369
+Severity:  9.1 (critical)
+Solution:  Upgrade to >=9.0.0 (patched)
+
+Crate:     zip
+Version:   7.2.0
+Title:     Legacy Shrink, Reduce and Implode decoders preallocate the declared uncompressed size
+Date:      2026-10-22
+ID:        RUSTSEC-2026-0547
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0547
+Severity:  7.5 (high)
+Solution:  Upgrade to >=9.0.0 (patched)
+
+Crate:     zip
+Version:   7.2.0
+Title:      Insecure Preservation of SUID/SGID Bits during ZIP Extraction Leading to Potential Privilege Escalation
+Date:      2026-10-09
+ID:        RUSTSEC-2026-0367
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0367
+Severity:  7.3 (high)
+Solution:  Upgrade to >=9.0.0 (patched)
+
+Crate:     zip
+Version:   7.2.0
+Title:     zip: `ZipArchive::extract` aborts the process on a symlink entry with a large declared size
+Date:      2026-10-22
+ID:        RUSTSEC-2026-0429
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0429
+Severity:  7.5 (high)
+Solution:  Upgrade to >=9.0.0 (patched)
+
+Crate:     astral-tokio-tar
+Version:   0.5.6
+Warning:   unmaintained
+Title:     `astral-tokio-tar` is unmaintained
+Date:      2026-11-03
+ID:        RUSTSEC-2026-0440
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0440
+Solution:  No fixed upgrade is available!
+
+Crate:     bincode
+Version:   1.3.3
+Warning:   unmaintained
+Title:     Bincode is unmaintained
+Date:      2025-12-16
+ID:        RUSTSEC-2025-0141
+URL:       https://rustsec.org/advisories/RUSTSEC-2025-0141
+Solution:  No fixed upgrade is available!
+
+Crate:     chrono
+Version:   0.4.44
+Warning:   unmaintained
+Title:     chrono is unmaintained
+Date:      2026-09-14
+ID:        RUSTSEC-2026-0543
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0543
+Solution:  No fixed upgrade is available!
+
+Crate:     chrono-tz
+Version:   0.10.4
+Warning:   unmaintained
+Title:     chrono-tz is unmaintained
+Date:      2026-09-14
+ID:        RUSTSEC-2026-0555
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0555
+Solution:  No fixed upgrade is available!
+
+Crate:     rustls-pemfile
+Version:   2.2.0
+Warning:   unmaintained
+Title:     rustls-pemfile is unmaintained
+Date:      2025-11-28
+ID:        RUSTSEC-2025-0134
+URL:       https://rustsec.org/advisories/RUSTSEC-2025-0134
+Solution:  No fixed upgrade is available!
+
+Crate:     anyhow
+Version:   1.0.102
+Warning:   unsound
+Title:     Unsoundness in `Error::downcast_mut()`
+Date:      2026-06-25
+ID:        RUSTSEC-2026-0190
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0190
+Solution:  Upgrade to >=1.0.103 (patched)
+
+Crate:     event-listener
+Version:   5.4.1
+Warning:   unsound
+Title:     `event-listener` allows `!Send` tags to cross thread boundaries via `StackSlot`
+Date:      2026-07-13
+ID:        RUSTSEC-2026-0221
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0221
+Solution:  Upgrade to >=5.4.2 (patched)
+
+Crate:     rustix
+Version:   1.1.4
+Warning:   unsound
+Title:     xattr functions mark unwritten bytes as initialized when given a zero-length buffer
+Date:      2026-10-27
+ID:        RUSTSEC-2026-0486
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0486
+Solution:  Upgrade to >=1.1.6 (patched)
+
+Crate:     tokio
+Version:   1.52.3
+Warning:   unsound
+Title:     `AsyncFd::new` and related constructors violate I/O safety
+Date:      2026-10-13
+ID:        RUSTSEC-2026-0386
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0386
+Solution:  Upgrade to >=1.51.6, <1.52.0 OR >=1.53.3 (patched)
+
+Crate:     metrics
+Version:   0.24.5
+Warning:   yanked
+
+Crate:     pin-project-lite
+Version:   0.2.17
+Warning:   yanked
+
+Crate:     spin
+Version:   0.9.8
+Warning:   yanked
+

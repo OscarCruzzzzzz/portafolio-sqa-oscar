@@ -1,0 +1,6 @@
+Smoke test contra http://localhost:8080
+  [OK]    GET /health → 200 (disponible tras 1s)
+  [OK]    matriz cargada con 1000 usuarios
+  [OK]    GET /api/v1/matches/1 → 200 en 0.023139s
+  [OK]    sin token → 401
+SMOKE OK (4/4)

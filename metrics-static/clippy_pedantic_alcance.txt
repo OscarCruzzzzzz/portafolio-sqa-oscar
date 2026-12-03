@@ -1,0 +1,182 @@
+src/dimensions/academic.rs:2:32: warning: item in documentation is missing backticks
+src/dimensions/academic.rs:22:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/academic.rs:100:15: warning: casts from `u8` to `i32` can be expressed infallibly using `From`
+src/dimensions/academic.rs:101:14: warning: casts from `u8` to `i32` can be expressed infallibly using `From`
+src/dimensions/academic.rs:102:14: warning: casts from `u8` to `i32` can be expressed infallibly using `From`
+src/dimensions/academic.rs:103:17: warning: casts from `i32` to `f64` can be expressed infallibly using `From`
+src/dimensions/academic.rs:103:29: warning: casts from `i32` to `f64` can be expressed infallibly using `From`
+src/dimensions/academic.rs:141:5: warning: item in documentation is missing backticks
+src/dimensions/academic.rs:141:52: warning: item in documentation is missing backticks
+src/dimensions/academic.rs:147:28: warning: item in documentation is missing backticks
+src/dimensions/academic.rs:150:42: warning: item in documentation is missing backticks
+src/dimensions/academic.rs:160:5: warning: adding items after statements is confusing, since items exist from the start of the scope
+src/dimensions/academic.rs:161:5: warning: adding items after statements is confusing, since items exist from the start of the scope
+src/dimensions/academic.rs:163:5: warning: adding items after statements is confusing, since items exist from the start of the scope
+src/dimensions/behavior.rs:1:25: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:4:28: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:6:9: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:6:29: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:6:42: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:19:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/behavior.rs:28:13: warning: manual implementation of `midpoint` which can overflow: help: use `f64::midpoint` instead: `f64::midpoint(recent_activity_score(i1, now), recent_activity_score(i2, now))`
+src/dimensions/behavior.rs:33:13: warning: manual implementation of `midpoint` which can overflow: help: use `f64::midpoint` instead: `f64::midpoint(profile_completeness_score(student1), profile_completeness_score(student2))`
+src/dimensions/behavior.rs:38:13: warning: manual implementation of `midpoint` which can overflow: help: use `f64::midpoint` instead: `f64::midpoint(response_rate_score(i1), response_rate_score(i2))`
+src/dimensions/behavior.rs:43:13: warning: manual implementation of `midpoint` which can overflow: help: use `f64::midpoint` instead: `f64::midpoint(like_reciprocity_score(i1), like_reciprocity_score(i2))`
+src/dimensions/behavior.rs:52:5: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:55:9: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:55:33: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:55:49: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:59:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/behavior.rs:61:13: warning: casting `i64` to `f64` may cause a loss of precision (`i64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+src/dimensions/behavior.rs:65:5: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:67:5: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:67:17: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:67:25: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:70:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/behavior.rs:71:30: warning: boolean to int conversion using if: help: replace with from: `u32::from(complete)`
+src/dimensions/behavior.rs:86:5: warning: casts from `u32` to `f64` can be expressed infallibly using `From`
+src/dimensions/behavior.rs:89:5: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:93:9: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:93:18: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:93:39: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:95:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/behavior.rs:107:5: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/dimensions/behavior.rs:107:22: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/dimensions/behavior.rs:110:5: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:113:19: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:113:39: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:114:9: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:115:8: warning: item in documentation is missing backticks
+src/dimensions/behavior.rs:116:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/behavior.rs:122:17: warning: casts from `u32` to `f64` can be expressed infallibly using `From`
+src/dimensions/behavior.rs:122:31: warning: casts from `u32` to `f64` can be expressed infallibly using `From`
+src/dimensions/eros.rs:1:27: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:1:63: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:1:73: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:3:31: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:5:5: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:6:7: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:7:7: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:8:7: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:10:26: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:11:7: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:11:16: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:11:25: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:11:31: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:11:42: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:11:52: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:11:62: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:11:72: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:20:5: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:20:14: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:22:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/eros.rs:27:5: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:28:5: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:28:22: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:31:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/eros.rs:36:14: warning: item in documentation is missing backticks
+src/dimensions/eros.rs:40:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/eros.rs:55:19: warning: manual implementation of `midpoint` which can overflow: help: use `f64::midpoint` instead: `f64::midpoint(eta(r1), eta(r2))`
+src/dimensions/eros.rs:80:15: warning: casts from `u32` to `f64` can be expressed infallibly using `From`
+src/dimensions/eros.rs:90:6: warning: casts from `u32` to `f64` can be expressed infallibly using `From`
+src/dimensions/eros.rs:90:23: warning: casts from `u32` to `f64` can be expressed infallibly using `From`
+src/dimensions/intent.rs:1:23: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:5:15: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:5:41: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:5:48: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:5:56: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:6:23: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:6:38: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:6:49: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:7:7: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:7:15: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:9:11: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:20:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/intent.rs:71:5: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:71:47: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:89:5: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:91:29: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:91:35: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:108:5: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:108:62: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:127:11: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/dimensions/intent.rs:162:5: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:162:50: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:165:19: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:166:19: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:169:5: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:169:27: warning: item in documentation is missing backticks
+src/dimensions/intent.rs:184:15: warning: casts from `u32` to `f64` can be expressed infallibly using `From`
+src/dimensions/personal.rs:22:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/personal.rs:70:18: warning: used underscore-prefixed binding
+src/dimensions/personal.rs:71:18: warning: used underscore-prefixed binding
+src/dimensions/personal.rs:90:18: warning: used underscore-prefixed binding
+src/dimensions/personal.rs:91:18: warning: used underscore-prefixed binding
+src/dimensions/personal.rs:211:11: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/dimensions/vector.rs:1:27: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:4:34: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:7:49: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:11:50: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:11:57: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:11:65: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:11:73: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:11:85: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:30:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/vector.rs:49:23: warning: casts from `u32` to `f64` can be expressed infallibly using `From`
+src/dimensions/vector.rs:61:14: warning: casts from `u8` to `f64` can be expressed infallibly using `From`
+src/dimensions/vector.rs:64:14: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/dimensions/vector.rs:67:14: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/dimensions/vector.rs:71:14: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/dimensions/vector.rs:77:14: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/dimensions/vector.rs:80:14: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/dimensions/vector.rs:88:14: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/dimensions/vector.rs:103:14: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/dimensions/vector.rs:142:38: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:142:52: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:143:31: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:143:37: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:144:72: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:144:78: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:147:8: warning: this function could have a `#[must_use]` attribute
+src/dimensions/vector.rs:155:77: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:157:5: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:157:19: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:157:25: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:157:32: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:157:42: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:157:48: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:157:56: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:157:62: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:161:54: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:161:65: warning: item in documentation is missing backticks
+src/dimensions/vector.rs:164:8: warning: this function could have a `#[must_use]` attribute
+src/elo/decay.rs:20:8: warning: this function could have a `#[must_use]` attribute
+src/elo/decay.rs:23:13: warning: casts from `u32` to `f64` can be expressed infallibly using `From`
+src/elo/rule.rs:6:34: warning: item in documentation is missing backticks
+src/elo/rule.rs:6:41: warning: item in documentation is missing backticks
+src/elo/rule.rs:26:12: warning: this method could have a `#[must_use]` attribute
+src/elo/rule.rs:27:9: warning: casts from `u8` to `f64` can be expressed infallibly using `From`
+src/elo/rule.rs:30:12: warning: this method could have a `#[must_use]` attribute
+src/elo/rule.rs:39:8: warning: this function could have a `#[must_use]` attribute
+src/elo/rule.rs:50:25: warning: item in documentation is missing backticks
+src/elo/rule.rs:50:36: warning: item in documentation is missing backticks
+src/elo/rule.rs:52:8: warning: this function could have a `#[must_use]` attribute
+src/elo/rule.rs:57:6: warning: item in documentation is missing backticks
+src/elo/rule.rs:57:13: warning: item in documentation is missing backticks
+src/elo/rule.rs:63:8: warning: this function could have a `#[must_use]` attribute
+src/elo/rule.rs:72:8: warning: this function could have a `#[must_use]` attribute
+src/shared/formulas/adjusted_jaccard.rs:5:9: warning: item in documentation is missing backticks
+src/shared/formulas/adjusted_jaccard.rs:6:9: warning: item in documentation is missing backticks
+src/shared/formulas/adjusted_jaccard.rs:34:16: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/shared/formulas/adjusted_jaccard.rs:35:17: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/shared/formulas/adjusted_jaccard.rs:39:9: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/shared/formulas/adjusted_jaccard.rs:79:15: warning: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+src/shared/formulas/adjusted_jaccard.rs:87:8: warning: this function could have a `#[must_use]` attribute
+src/shared/formulas/adjusted_jaccard.rs:88:10: warning: parameter of type `HashSet` should be generalized over different hashers
+src/shared/formulas/adjusted_jaccard.rs:89:10: warning: parameter of type `HashSet` should be generalized over different hashers
+src/shared/formulas/adjusted_jaccard.rs:100:8: warning: this function could have a `#[must_use]` attribute
+src/shared/formulas/date_utils.rs:4:1: warning: docs for function which may panic missing `# Panics` section
+src/shared/formulas/date_utils.rs:4:8: warning: this function could have a `#[must_use]` attribute
+src/shared/formulas/date_utils.rs:11:8: warning: this function could have a `#[must_use]` attribute
+src/shared/formulas/date_utils.rs:18:5: warning: called `map(<f>).unwrap_or_else(<g>)` on an `Option` value
+src/shared/formulas/normalize_weighted_score.rs:9:8: warning: this function could have a `#[must_use]` attribute

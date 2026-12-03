@@ -1,0 +1,2 @@
+feat(http): adaptador REST /health, /api/v1/matches, /api/v1/students
+

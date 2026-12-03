@@ -1,0 +1,188 @@
+newman
+
+Trama Matching API – SQA (Oscar)
+
+❏ 00 Smoke
+↳ H-01 GET /health (público)
+  GET http://localhost:8080/health [200 OK, 154B, 28ms]
+  ✓  Status 200
+  ✓  Responde en < 500 ms
+  ✓  Cumple el esquema JSON
+  ✓  Matriz cargada (≥ 1000 usuarios)
+
+❏ 01 Autenticación (401)
+↳ A-01 Sin Authorization → 401
+  GET http://localhost:8080/api/v1/matches/1 [401 Unauthorized, 212B, 4ms]
+  ✓  Status 401
+  ✓  Cuerpo de error "unauthorized"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+  ✓  Incluye WWW-Authenticate: Bearer
+
+↳ A-02 Token incorrecto → 401
+  GET http://localhost:8080/api/v1/matches/1 [401 Unauthorized, 212B, 15ms]
+  ✓  Status 401
+  ✓  Cuerpo de error "unauthorized"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+↳ A-03 POST sin token → 401 (antes de validar el cuerpo)
+  POST http://localhost:8080/api/v1/students [401 Unauthorized, 212B, 3ms]
+  ✓  Status 401
+
+❏ 02 Matches (GET)
+↳ M-01 Usuario existente → 200 + esquema
+  GET http://localhost:8080/api/v1/matches/1?limit=10 [200 OK, 4.1kB, 18ms]
+  ✓  Status 200
+  ✓  Responde en < 500 ms
+  ✓  Cumple el esquema JSON
+  ✓  user_id coincide con la ruta
+  ✓  A lo más 10 resultados
+  ✓  Orden descendente por general_score
+  ✓  No se incluye a sí mismo
+
+↳ M-02 Encadenado: matches del mejor candidato de M-01 → 200
+  GET http://localhost:8080/api/v1/matches/275858?limit=3 [200 OK, 2.7kB, 26ms]
+  ✓  Status 200
+  ✓  user_id = bestCandidate
+
+↳ M-03 limit=1 (frontera inferior) → 200
+  GET http://localhost:8080/api/v1/matches/1?limit=1 [200 OK, 2.35kB, 18ms]
+  ✓  Status 200
+  ✓  ≤ 1 resultado
+
+↳ M-04 limit=100 (frontera superior) → 200
+  GET http://localhost:8080/api/v1/matches/1?limit=100 [200 OK, 21.56kB, 21ms]
+  ✓  Status 200
+
+↳ M-05 limit=0 → 400
+  GET http://localhost:8080/api/v1/matches/1?limit=0 [400 Bad Request, 171B, 3ms]
+  ✓  Status 400
+  ✓  Cuerpo de error "bad_request"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+↳ M-06 limit=101 → 400
+  GET http://localhost:8080/api/v1/matches/1?limit=101 [400 Bad Request, 173B, 6ms]
+  ✓  Status 400
+  ✓  Cuerpo de error "bad_request"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+↳ M-07 id no numérico → 400
+  GET http://localhost:8080/api/v1/matches/abc [400 Bad Request, 198B, 7ms]
+  ✓  Status 400
+  ✓  Cuerpo de error "bad_request"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+↳ M-08 id = 0 → 400
+  GET http://localhost:8080/api/v1/matches/0 [400 Bad Request, 173B, 2ms]
+  ✓  Status 400
+  ✓  Cuerpo de error "bad_request"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+↳ M-09 id = 2^32 (desborda u32) → 400
+  GET http://localhost:8080/api/v1/matches/4294967296 [400 Bad Request, 205B, 1ms]
+  ✓  Status 400
+  ✓  Cuerpo de error "bad_request"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+↳ M-10 id = u32::MAX inexistente → 404
+  GET http://localhost:8080/api/v1/matches/4294967295 [404 Not Found, 174B, 4ms]
+  ✓  Status 404
+  ✓  Cuerpo de error "not_found"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+↳ M-11 id inexistente → 404
+  GET http://localhost:8080/api/v1/matches/999999 [404 Not Found, 170B, 1ms]
+  ✓  Status 404
+  ✓  Cuerpo de error "not_found"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+❏ 03 Estudiantes (POST)
+↳ S-01 Alta válida → 201 + Location
+  ┌
+  │ `Using "_" is deprecated. Use "require('lodash')" inst
+  │ ead.`
+  └
+  POST http://localhost:8080/api/v1/students [201 Created, 11.85kB, 39ms]
+  ✓  Status 201
+  ✓  Cumple el esquema JSON
+  ✓  Location apunta al recurso
+  ✓  user_id = newId
+
+↳ S-02 Encadenado: GET del estudiante creado → 200
+  GET http://localhost:8080/api/v1/matches/41712?limit=5 [200 OK, 3.08kB, 33ms]
+  ✓  Status 200
+  ✓  Consulta el id creado en S-01
+
+↳ S-03 JSON mal formado → 400
+  POST http://localhost:8080/api/v1/students [400 Bad Request, 235B, 2ms]
+  ✓  Status 400
+  ✓  Cuerpo de error "bad_request"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+↳ S-04 Falta campo obligatorio → 400
+  POST http://localhost:8080/api/v1/students [400 Bad Request, 260B, 2ms]
+  ✓  Status 400
+  ✓  Cuerpo de error "bad_request"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+↳ S-05 semestre = 0 → 400
+  POST http://localhost:8080/api/v1/students [400 Bad Request, 179B, 1ms]
+  ✓  Status 400
+  ✓  Cuerpo de error "bad_request"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+↳ S-06 semestre = 13 (max+1) → 400
+  POST http://localhost:8080/api/v1/students [400 Bad Request, 179B, 2ms]
+  ✓  Status 400
+  ✓  Cuerpo de error "bad_request"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+↳ S-07 semestre = 12 (frontera válida) → 201
+  POST http://localhost:8080/api/v1/students [201 Created, 11.85kB, 28ms]
+  ✓  Status 201
+
+↳ S-08 sin modalidades → 400
+  POST http://localhost:8080/api/v1/students [400 Bad Request, 195B, 2ms]
+  ✓  Status 400
+  ✓  Cuerpo de error "bad_request"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+↳ S-09 id = 0 → 400
+  POST http://localhost:8080/api/v1/students [400 Bad Request, 168B, 4ms]
+  ✓  Status 400
+  ✓  Cuerpo de error "bad_request"
+  ✓  Cumple el esquema JSON
+  ✓  No filtra detalles internos
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               24 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               24 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               85 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 1010ms                                    │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 57.85kB (approx)                         │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 11ms [min: 1ms, max: 39ms, s.d.: 11ms] │
+└───────────────────────────────────────────────────────────────┘

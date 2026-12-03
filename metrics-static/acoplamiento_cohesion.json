@@ -1,0 +1,358 @@
+[
+ {
+  "modulo": "dimensions::academic",
+  "archivo": "src/dimensions/academic.rs",
+  "funciones": 7,
+  "Ce": 9,
+  "Ca": 1,
+  "CBO": 10,
+  "usa": [
+   "config",
+   "shared::formulas::adjusted_jaccard",
+   "shared::formulas::normalize_weighted_score",
+   "shared::repositories",
+   "shared::repositories::academic_repository",
+   "shared::repositories::research_interest_catalog_repository",
+   "shared::repositories::skill_catalog_repository",
+   "shared::structures::default_catalog",
+   "shared::structures::student"
+  ],
+  "usado_por": [
+   "matching::pipeline"
+  ],
+  "LCOM4": 1,
+  "componentes": [
+   [
+    "process",
+    "get_area_relation",
+    "major_affinity",
+    "semester_affinity",
+    "skill_affinity",
+    "research_affinity",
+    "schedule_affinity"
+   ]
+  ]
+ },
+ {
+  "modulo": "dimensions::behavior",
+  "archivo": "src/dimensions/behavior.rs",
+  "funciones": 5,
+  "Ce": 6,
+  "Ca": 2,
+  "CBO": 8,
+  "usa": [
+   "config",
+   "shared::formulas::date_utils",
+   "shared::formulas::normalize_weighted_score",
+   "shared::repositories::interaction_repository",
+   "shared::structures::interaction",
+   "shared::structures::student"
+  ],
+  "usado_por": [
+   "dimensions::vector",
+   "matching::pipeline"
+  ],
+  "LCOM4": 1,
+  "componentes": [
+   [
+    "process",
+    "recent_activity_score",
+    "profile_completeness_score",
+    "response_rate_score",
+    "like_reciprocity_score"
+   ]
+  ]
+ },
+ {
+  "modulo": "dimensions::eros",
+  "archivo": "src/dimensions/eros.rs",
+  "funciones": 5,
+  "Ce": 3,
+  "Ca": 2,
+  "CBO": 5,
+  "usa": [
+   "config",
+   "shared::repositories::interaction_repository",
+   "shared::structures::student"
+  ],
+  "usado_por": [
+   "dimensions::vector",
+   "matching::pipeline"
+  ],
+  "LCOM4": 2,
+  "componentes": [
+   [
+    "eta",
+    "process",
+    "elo_proxy",
+    "reciprocal_score"
+   ],
+   [
+    "nu_elo"
+   ]
+  ]
+ },
+ {
+  "modulo": "dimensions::intent",
+  "archivo": "src/dimensions/intent.rs",
+  "funciones": 9,
+  "Ce": 9,
+  "Ca": 1,
+  "CBO": 10,
+  "usa": [
+   "config",
+   "shared::formulas::adjusted_jaccard",
+   "shared::formulas::normalize_weighted_score",
+   "shared::repositories",
+   "shared::repositories::goal_catalog_repository",
+   "shared::repositories::interaction_repository",
+   "shared::repositories::modality_catalog_repository",
+   "shared::structures::default_catalog",
+   "shared::structures::student"
+  ],
+  "usado_por": [
+   "matching::pipeline"
+  ],
+  "LCOM4": 1,
+  "componentes": [
+   [
+    "process",
+    "modality_affinity",
+    "elo_match_factor",
+    "goal_affinity",
+    "best_goal_match",
+    "goal_pair_score",
+    "eros_active",
+    "connectivity_multiplier",
+    "elo_proxy"
+   ]
+  ]
+ },
+ {
+  "modulo": "dimensions::modalities",
+  "archivo": "src/dimensions/modalities.rs",
+  "funciones": 0,
+  "Ce": 0,
+  "Ca": 5,
+  "CBO": 5,
+  "usa": [],
+  "usado_por": [
+   "db",
+   "dimensions::vector",
+   "matching::candidates",
+   "matching::matrix",
+   "output::xlsx"
+  ],
+  "LCOM4": 0,
+  "componentes": []
+ },
+ {
+  "modulo": "dimensions::personal",
+  "archivo": "src/dimensions/personal.rs",
+  "funciones": 11,
+  "Ce": 11,
+  "Ca": 1,
+  "CBO": 12,
+  "usa": [
+   "config",
+   "shared::formulas::adjusted_jaccard",
+   "shared::formulas::normalize_weighted_score",
+   "shared::repositories",
+   "shared::repositories::diet_catalog_repository",
+   "shared::repositories::hobby_catalog_repository",
+   "shared::repositories::music_genre_catalog_repository",
+   "shared::repositories::personality_trait_catalog_repository",
+   "shared::repositories::sport_catalog_repository",
+   "shared::structures::default_catalog",
+   "shared::structures::student"
+  ],
+  "usado_por": [
+   "matching::pipeline"
+  ],
+  "LCOM4": 1,
+  "componentes": [
+   [
+    "process",
+    "dietary_affinity",
+    "music_affinity",
+    "hobbies_affinity",
+    "sports_affinity",
+    "effective_personality_traits",
+    "personality_pair_score",
+    "best_personality_match",
+    "personality_affinity",
+    "personality_matrix_affinity",
+    "active_sport_names"
+   ]
+  ]
+ },
+ {
+  "modulo": "dimensions::vector",
+  "archivo": "src/dimensions/vector.rs",
+  "funciones": 3,
+  "Ce": 6,
+  "Ca": 1,
+  "CBO": 7,
+  "usa": [
+   "dimensions::behavior",
+   "dimensions::eros",
+   "dimensions::modalities",
+   "shared::formulas::date_utils",
+   "shared::repositories::interaction_repository",
+   "shared::structures::student"
+  ],
+  "usado_por": [
+   "matching::matrix"
+  ],
+  "LCOM4": 3,
+  "componentes": [
+   [
+    "build"
+   ],
+   [
+    "masked"
+   ],
+   [
+    "masked_distance"
+   ]
+  ]
+ },
+ {
+  "modulo": "elo::audit",
+  "archivo": "src/elo/audit.rs",
+  "funciones": 0,
+  "Ce": 1,
+  "Ca": 2,
+  "CBO": 3,
+  "usa": [
+   "elo::rule"
+  ],
+  "usado_por": [
+   "db",
+   "matching::matrix"
+  ],
+  "LCOM4": 0,
+  "componentes": []
+ },
+ {
+  "modulo": "elo::decay",
+  "archivo": "src/elo/decay.rs",
+  "funciones": 1,
+  "Ce": 0,
+  "Ca": 0,
+  "CBO": 0,
+  "usa": [],
+  "usado_por": [],
+  "LCOM4": 1,
+  "componentes": [
+   [
+    "apply_decay"
+   ]
+  ]
+ },
+ {
+  "modulo": "elo::rule",
+  "archivo": "src/elo/rule.rs",
+  "funciones": 6,
+  "Ce": 0,
+  "Ca": 3,
+  "CBO": 3,
+  "usa": [],
+  "usado_por": [
+   "db",
+   "elo::audit",
+   "matching::matrix"
+  ],
+  "LCOM4": 4,
+  "componentes": [
+   [
+    "as_f64",
+    "update_rating",
+    "mutual_bonus"
+   ],
+   [
+    "as_u8"
+   ],
+   [
+    "k_factor"
+   ],
+   [
+    "expected_score"
+   ]
+  ]
+ },
+ {
+  "modulo": "shared::formulas::adjusted_jaccard",
+  "archivo": "src/shared/formulas/adjusted_jaccard.rs",
+  "funciones": 5,
+  "Ce": 1,
+  "Ca": 4,
+  "CBO": 5,
+  "usa": [
+   "shared::structures::default_catalog"
+  ],
+  "usado_por": [
+   "config",
+   "dimensions::academic",
+   "dimensions::intent",
+   "dimensions::personal"
+  ],
+  "LCOM4": 2,
+  "componentes": [
+   [
+    "f_exact",
+    "pair_hierarchy",
+    "f_fuzzy",
+    "jaccard"
+   ],
+   [
+    "to_set"
+   ]
+  ]
+ },
+ {
+  "modulo": "shared::formulas::date_utils",
+  "archivo": "src/shared/formulas/date_utils.rs",
+  "funciones": 3,
+  "Ce": 0,
+  "Ca": 2,
+  "CBO": 2,
+  "usa": [],
+  "usado_por": [
+   "dimensions::behavior",
+   "dimensions::vector"
+  ],
+  "LCOM4": 2,
+  "componentes": [
+   [
+    "parse_utc",
+    "days_since"
+   ],
+   [
+    "effective_now"
+   ]
+  ]
+ },
+ {
+  "modulo": "shared::formulas::normalize_weighted_score",
+  "archivo": "src/shared/formulas/normalize_weighted_score.rs",
+  "funciones": 1,
+  "Ce": 0,
+  "Ca": 5,
+  "CBO": 5,
+  "usa": [],
+  "usado_por": [
+   "dimensions::academic",
+   "dimensions::behavior",
+   "dimensions::intent",
+   "dimensions::personal",
+   "matching::pipeline"
+  ],
+  "LCOM4": 1,
+  "componentes": [
+   [
+    "normalize_weighted_score"
+   ]
+  ]
+ }
+]

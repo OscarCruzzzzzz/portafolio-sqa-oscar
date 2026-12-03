@@ -1,0 +1,1128 @@
+{
+  "info": {
+    "name": "Trama Matching API – SQA (Oscar)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Pruebas de integración y contrato de la API REST del servicio de matching de Trama."
+  },
+  "item": [
+    {
+      "name": "00 Smoke",
+      "item": [
+        {
+          "name": "H-01 GET /health (público)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Responde en < 500 ms', () => pm.expect(pm.response.responseTime).to.be.below(500));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaHealth') ? JSON.parse(pm.collectionVariables.get('schemaHealth')) : {}));",
+                  "pm.test('Matriz cargada (≥ 1000 usuarios)', () => pm.expect(pm.response.json().users).to.be.at.least(1000));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Autenticación (401)",
+      "item": [
+        {
+          "name": "A-01 Sin Authorization → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "1"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Cuerpo de error \"unauthorized\"', () => pm.expect(pm.response.json().error).to.eql('unauthorized'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));",
+                  "pm.test('Incluye WWW-Authenticate: Bearer', () => pm.response.to.have.header('WWW-Authenticate','Bearer'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A-02 Token incorrecto → 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer token-falso"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "1"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Cuerpo de error \"unauthorized\"', () => pm.expect(pm.response.json().error).to.eql('unauthorized'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A-03 POST sin token → 401 (antes de validar el cuerpo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "students"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Matches (GET)",
+      "item": [
+        {
+          "name": "M-01 Usuario existente → 200 + esquema",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/1?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Responde en < 500 ms', () => pm.expect(pm.response.responseTime).to.be.below(500));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaMatch') ? JSON.parse(pm.collectionVariables.get('schemaMatch')) : {}));",
+                  "const j = pm.response.json();",
+                  "pm.test('user_id coincide con la ruta', () => pm.expect(j.user_id).to.eql(1));",
+                  "pm.test('A lo más 10 resultados', () => pm.expect(j.top_general.length).to.be.at.most(10));",
+                  "pm.test('Orden descendente por general_score', () => { for (let i = 1; i < j.top_general.length; i++) pm.expect(j.top_general[i-1].general_score).to.be.at.least(j.top_general[i].general_score); });",
+                  "pm.test('No se incluye a sí mismo', () => j.top_general.forEach(c => pm.expect(c.candidate_id).to.not.eql(1)));",
+                  "if (j.top_general.length) pm.collectionVariables.set('bestCandidate', j.top_general[0].candidate_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M-02 Encadenado: matches del mejor candidato de M-01 → 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/{{bestCandidate}}?limit=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "{{bestCandidate}}"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "3"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('user_id = bestCandidate', () => pm.expect(String(pm.response.json().user_id)).to.eql(String(pm.collectionVariables.get('bestCandidate'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M-03 limit=1 (frontera inferior) → 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/1?limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('≤ 1 resultado', () => pm.expect(pm.response.json().top_general.length).to.be.at.most(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M-04 limit=100 (frontera superior) → 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/1?limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M-05 limit=0 → 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/1?limit=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo de error \"bad_request\"', () => pm.expect(pm.response.json().error).to.eql('bad_request'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M-06 limit=101 → 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/1?limit=101",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "1"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "101"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo de error \"bad_request\"', () => pm.expect(pm.response.json().error).to.eql('bad_request'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M-07 id no numérico → 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "abc"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo de error \"bad_request\"', () => pm.expect(pm.response.json().error).to.eql('bad_request'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M-08 id = 0 → 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "0"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo de error \"bad_request\"', () => pm.expect(pm.response.json().error).to.eql('bad_request'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M-09 id = 2^32 (desborda u32) → 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/4294967296",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "4294967296"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo de error \"bad_request\"', () => pm.expect(pm.response.json().error).to.eql('bad_request'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M-10 id = u32::MAX inexistente → 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/4294967295",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "4294967295"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Cuerpo de error \"not_found\"', () => pm.expect(pm.response.json().error).to.eql('not_found'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M-11 id inexistente → 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "999999"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Cuerpo de error \"not_found\"', () => pm.expect(pm.response.json().error).to.eql('not_found'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Estudiantes (POST)",
+      "item": [
+        {
+          "name": "S-01 Alta válida → 201 + Location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "students"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{newId}},\n  \"display_name\": \"Postman SQA\",\n  \"major\": \"BIEM\",\n  \"area\": \"ENG\",\n  \"minor\": null,\n  \"birth_date\": \"2008-09-08\",\n  \"semester\": 4,\n  \"bio\": \"Me fascina la ingeniería de procesos y la optimización de sistemas. Busco compañeros con mentalidad analítica.\",\n  \"gender\": \"M\",\n  \"modalities\": [\n    \"startup\",\n    \"study\",\n    \"social\",\n    \"volunteer\"\n  ],\n  \"skills\": [\n    \"Power Systems\",\n    \"Heritage Conservation\",\n    \"Manufacturing Processes\",\n    \"Econometrics\"\n  ],\n  \"research_interests\": [\n    \"strength training\"\n  ],\n  \"available_days\": [\n    \"fri_pm\",\n    \"sat_pm\",\n    \"tue_pm\"\n  ],\n  \"goals\": [\n    \"Competition Team\"\n  ],\n  \"connectivity_state\": \"active\",\n  \"hobbies\": [\n    \"Wine Appreciation\",\n    \"Drawing\"\n  ],\n  \"sports\": [],\n  \"diet\": [\n    \"carnivoro\"\n  ],\n  \"personality_traits\": [\n    \"líder\",\n    \"creativo\",\n    \"metódico\",\n    \"organizado\"\n  ],\n  \"music_genres\": [\n    \"trap\"\n  ],\n  \"languages\": [\n    {\n      \"lang\": \"english\",\n      \"level\": \"basic\"\n    },\n    {\n      \"lang\": \"russian\",\n      \"level\": \"advanced\"\n    }\n  ],\n  \"special\": false,\n  \"is_verified\": true,\n  \"status\": \"active\",\n  \"id_campus\": \"UAO\",\n  \"avatar_url\": \"assets/avatars/0001.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('newId', _.random(20000, 900000));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaMatch') ? JSON.parse(pm.collectionVariables.get('schemaMatch')) : {}));",
+                  "pm.test('Location apunta al recurso', () => pm.response.to.have.header('Location', '/api/v1/matches/' + pm.collectionVariables.get('newId')));",
+                  "pm.test('user_id = newId', () => pm.expect(String(pm.response.json().user_id)).to.eql(String(pm.collectionVariables.get('newId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S-02 Encadenado: GET del estudiante creado → 200",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/matches/{{newId}}?limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "matches",
+                "{{newId}}"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consulta el id creado en S-01', () => pm.expect(String(pm.response.json().user_id)).to.eql(String(pm.collectionVariables.get('newId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S-03 JSON mal formado → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "students"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{ esto no es json",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo de error \"bad_request\"', () => pm.expect(pm.response.json().error).to.eql('bad_request'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S-04 Falta campo obligatorio → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "students"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\": 777777}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo de error \"bad_request\"', () => pm.expect(pm.response.json().error).to.eql('bad_request'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S-05 semestre = 0 → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "students"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 777001,\n  \"display_name\": \"Postman SQA\",\n  \"major\": \"BIEM\",\n  \"area\": \"ENG\",\n  \"minor\": null,\n  \"birth_date\": \"2008-09-08\",\n  \"semester\": 0,\n  \"bio\": \"Me fascina la ingeniería de procesos y la optimización de sistemas. Busco compañeros con mentalidad analítica.\",\n  \"gender\": \"M\",\n  \"modalities\": [\n    \"startup\",\n    \"study\",\n    \"social\",\n    \"volunteer\"\n  ],\n  \"skills\": [\n    \"Power Systems\",\n    \"Heritage Conservation\",\n    \"Manufacturing Processes\",\n    \"Econometrics\"\n  ],\n  \"research_interests\": [\n    \"strength training\"\n  ],\n  \"available_days\": [\n    \"fri_pm\",\n    \"sat_pm\",\n    \"tue_pm\"\n  ],\n  \"goals\": [\n    \"Competition Team\"\n  ],\n  \"connectivity_state\": \"active\",\n  \"hobbies\": [\n    \"Wine Appreciation\",\n    \"Drawing\"\n  ],\n  \"sports\": [],\n  \"diet\": [\n    \"carnivoro\"\n  ],\n  \"personality_traits\": [\n    \"líder\",\n    \"creativo\",\n    \"metódico\",\n    \"organizado\"\n  ],\n  \"music_genres\": [\n    \"trap\"\n  ],\n  \"languages\": [\n    {\n      \"lang\": \"english\",\n      \"level\": \"basic\"\n    },\n    {\n      \"lang\": \"russian\",\n      \"level\": \"advanced\"\n    }\n  ],\n  \"special\": false,\n  \"is_verified\": true,\n  \"status\": \"active\",\n  \"id_campus\": \"UAO\",\n  \"avatar_url\": \"assets/avatars/0001.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo de error \"bad_request\"', () => pm.expect(pm.response.json().error).to.eql('bad_request'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S-06 semestre = 13 (max+1) → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "students"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 777002,\n  \"display_name\": \"Postman SQA\",\n  \"major\": \"BIEM\",\n  \"area\": \"ENG\",\n  \"minor\": null,\n  \"birth_date\": \"2008-09-08\",\n  \"semester\": 13,\n  \"bio\": \"Me fascina la ingeniería de procesos y la optimización de sistemas. Busco compañeros con mentalidad analítica.\",\n  \"gender\": \"M\",\n  \"modalities\": [\n    \"startup\",\n    \"study\",\n    \"social\",\n    \"volunteer\"\n  ],\n  \"skills\": [\n    \"Power Systems\",\n    \"Heritage Conservation\",\n    \"Manufacturing Processes\",\n    \"Econometrics\"\n  ],\n  \"research_interests\": [\n    \"strength training\"\n  ],\n  \"available_days\": [\n    \"fri_pm\",\n    \"sat_pm\",\n    \"tue_pm\"\n  ],\n  \"goals\": [\n    \"Competition Team\"\n  ],\n  \"connectivity_state\": \"active\",\n  \"hobbies\": [\n    \"Wine Appreciation\",\n    \"Drawing\"\n  ],\n  \"sports\": [],\n  \"diet\": [\n    \"carnivoro\"\n  ],\n  \"personality_traits\": [\n    \"líder\",\n    \"creativo\",\n    \"metódico\",\n    \"organizado\"\n  ],\n  \"music_genres\": [\n    \"trap\"\n  ],\n  \"languages\": [\n    {\n      \"lang\": \"english\",\n      \"level\": \"basic\"\n    },\n    {\n      \"lang\": \"russian\",\n      \"level\": \"advanced\"\n    }\n  ],\n  \"special\": false,\n  \"is_verified\": true,\n  \"status\": \"active\",\n  \"id_campus\": \"UAO\",\n  \"avatar_url\": \"assets/avatars/0001.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo de error \"bad_request\"', () => pm.expect(pm.response.json().error).to.eql('bad_request'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S-07 semestre = 12 (frontera válida) → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "students"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 777003,\n  \"display_name\": \"Postman SQA\",\n  \"major\": \"BIEM\",\n  \"area\": \"ENG\",\n  \"minor\": null,\n  \"birth_date\": \"2008-09-08\",\n  \"semester\": 12,\n  \"bio\": \"Me fascina la ingeniería de procesos y la optimización de sistemas. Busco compañeros con mentalidad analítica.\",\n  \"gender\": \"M\",\n  \"modalities\": [\n    \"startup\",\n    \"study\",\n    \"social\",\n    \"volunteer\"\n  ],\n  \"skills\": [\n    \"Power Systems\",\n    \"Heritage Conservation\",\n    \"Manufacturing Processes\",\n    \"Econometrics\"\n  ],\n  \"research_interests\": [\n    \"strength training\"\n  ],\n  \"available_days\": [\n    \"fri_pm\",\n    \"sat_pm\",\n    \"tue_pm\"\n  ],\n  \"goals\": [\n    \"Competition Team\"\n  ],\n  \"connectivity_state\": \"active\",\n  \"hobbies\": [\n    \"Wine Appreciation\",\n    \"Drawing\"\n  ],\n  \"sports\": [],\n  \"diet\": [\n    \"carnivoro\"\n  ],\n  \"personality_traits\": [\n    \"líder\",\n    \"creativo\",\n    \"metódico\",\n    \"organizado\"\n  ],\n  \"music_genres\": [\n    \"trap\"\n  ],\n  \"languages\": [\n    {\n      \"lang\": \"english\",\n      \"level\": \"basic\"\n    },\n    {\n      \"lang\": \"russian\",\n      \"level\": \"advanced\"\n    }\n  ],\n  \"special\": false,\n  \"is_verified\": true,\n  \"status\": \"active\",\n  \"id_campus\": \"UAO\",\n  \"avatar_url\": \"assets/avatars/0001.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S-08 sin modalidades → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "students"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 777004,\n  \"display_name\": \"Postman SQA\",\n  \"major\": \"BIEM\",\n  \"area\": \"ENG\",\n  \"minor\": null,\n  \"birth_date\": \"2008-09-08\",\n  \"semester\": 4,\n  \"bio\": \"Me fascina la ingeniería de procesos y la optimización de sistemas. Busco compañeros con mentalidad analítica.\",\n  \"gender\": \"M\",\n  \"modalities\": [],\n  \"skills\": [\n    \"Power Systems\",\n    \"Heritage Conservation\",\n    \"Manufacturing Processes\",\n    \"Econometrics\"\n  ],\n  \"research_interests\": [\n    \"strength training\"\n  ],\n  \"available_days\": [\n    \"fri_pm\",\n    \"sat_pm\",\n    \"tue_pm\"\n  ],\n  \"goals\": [\n    \"Competition Team\"\n  ],\n  \"connectivity_state\": \"active\",\n  \"hobbies\": [\n    \"Wine Appreciation\",\n    \"Drawing\"\n  ],\n  \"sports\": [],\n  \"diet\": [\n    \"carnivoro\"\n  ],\n  \"personality_traits\": [\n    \"líder\",\n    \"creativo\",\n    \"metódico\",\n    \"organizado\"\n  ],\n  \"music_genres\": [\n    \"trap\"\n  ],\n  \"languages\": [\n    {\n      \"lang\": \"english\",\n      \"level\": \"basic\"\n    },\n    {\n      \"lang\": \"russian\",\n      \"level\": \"advanced\"\n    }\n  ],\n  \"special\": false,\n  \"is_verified\": true,\n  \"status\": \"active\",\n  \"id_campus\": \"UAO\",\n  \"avatar_url\": \"assets/avatars/0001.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo de error \"bad_request\"', () => pm.expect(pm.response.json().error).to.eql('bad_request'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S-09 id = 0 → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "students"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"display_name\": \"Postman SQA\",\n  \"major\": \"BIEM\",\n  \"area\": \"ENG\",\n  \"minor\": null,\n  \"birth_date\": \"2008-09-08\",\n  \"semester\": 4,\n  \"bio\": \"Me fascina la ingeniería de procesos y la optimización de sistemas. Busco compañeros con mentalidad analítica.\",\n  \"gender\": \"M\",\n  \"modalities\": [\n    \"startup\",\n    \"study\",\n    \"social\",\n    \"volunteer\"\n  ],\n  \"skills\": [\n    \"Power Systems\",\n    \"Heritage Conservation\",\n    \"Manufacturing Processes\",\n    \"Econometrics\"\n  ],\n  \"research_interests\": [\n    \"strength training\"\n  ],\n  \"available_days\": [\n    \"fri_pm\",\n    \"sat_pm\",\n    \"tue_pm\"\n  ],\n  \"goals\": [\n    \"Competition Team\"\n  ],\n  \"connectivity_state\": \"active\",\n  \"hobbies\": [\n    \"Wine Appreciation\",\n    \"Drawing\"\n  ],\n  \"sports\": [],\n  \"diet\": [\n    \"carnivoro\"\n  ],\n  \"personality_traits\": [\n    \"líder\",\n    \"creativo\",\n    \"metódico\",\n    \"organizado\"\n  ],\n  \"music_genres\": [\n    \"trap\"\n  ],\n  \"languages\": [\n    {\n      \"lang\": \"english\",\n      \"level\": \"basic\"\n    },\n    {\n      \"lang\": \"russian\",\n      \"level\": \"advanced\"\n    }\n  ],\n  \"special\": false,\n  \"is_verified\": true,\n  \"status\": \"active\",\n  \"id_campus\": \"UAO\",\n  \"avatar_url\": \"assets/avatars/0001.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Cuerpo de error \"bad_request\"', () => pm.expect(pm.response.json().error).to.eql('bad_request'));",
+                  "pm.test('Cumple el esquema JSON', () => pm.response.to.have.jsonSchema(pm.collectionVariables.get('schemaError') ? JSON.parse(pm.collectionVariables.get('schemaError')) : {}));",
+                  "pm.test('No filtra detalles internos', () => pm.expect(pm.response.text()).to.not.match(/panicked|backtrace|\\.rs:\\d+/));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": "sqa-token"
+    },
+    {
+      "key": "newId",
+      "value": ""
+    },
+    {
+      "key": "bestCandidate",
+      "value": "1"
+    },
+    {
+      "key": "schemaMatch",
+      "value": "{\"type\": \"object\", \"required\": [\"user_id\", \"cold_start\", \"top_general\", \"top_by_dimension\"], \"properties\": {\"user_id\": {\"type\": \"integer\", \"minimum\": 1}, \"cold_start\": {\"type\": \"boolean\"}, \"top_general\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"candidate_id\", \"general_score\", \"breakdown\"], \"properties\": {\"candidate_id\": {\"type\": \"integer\"}, \"general_score\": {\"type\": \"number\", \"minimum\": 0}, \"breakdown\": {\"type\": \"object\", \"required\": [\"s_acad\", \"s_pers\", \"s_int\", \"s_behav\", \"s_eros\"], \"properties\": {\"s_acad\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1}, \"s_pers\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1}, \"s_int\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1}, \"s_behav\": {\"type\": \"number\", \"minimum\": 0, \"maximum\": 1}, \"s_eros\": {\"type\": [\"number\", \"null\"]}}}}}}, \"top_by_dimension\": {\"type\": \"object\", \"required\": [\"academic\", \"personal\", \"intent\", \"behavior\", \"eros\"]}}}"
+    },
+    {
+      "key": "schemaError",
+      "value": "{\"type\": \"object\", \"required\": [\"error\", \"message\"], \"properties\": {\"error\": {\"type\": \"string\"}, \"message\": {\"type\": \"string\"}}, \"additionalProperties\": false}"
+    },
+    {
+      "key": "schemaHealth",
+      "value": "{\"type\": \"object\", \"required\": [\"status\", \"users\", \"version\"], \"properties\": {\"status\": {\"const\": \"ok\"}, \"users\": {\"type\": \"integer\", \"minimum\": 1}, \"version\": {\"type\": \"string\"}}}"
+    }
+  ]
+}

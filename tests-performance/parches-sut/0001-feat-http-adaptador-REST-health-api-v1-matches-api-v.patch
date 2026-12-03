@@ -1,0 +1,477 @@
+From eef7372639b007db9681c1a7543c5aee1ad1f0b3 Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Wed, 2 Dec 2026 22:56:41 -0600
+Subject: [PATCH 1/3] feat(http): adaptador REST /health, /api/v1/matches,
+ /api/v1/students
+
+---
+ Cargo.lock      |  34 ++++++
+ Cargo.toml      |   6 ++
+ src/http/mod.rs | 269 ++++++++++++++++++++++++++++++++++++++++++++++++
+ src/lib.rs      |   2 +
+ src/main.rs     |  14 +++
+ 5 files changed, 325 insertions(+)
+ create mode 100644 src/http/mod.rs
+
+diff --git a/Cargo.lock b/Cargo.lock
+index de2a39a..066e3a3 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -6,10 +6,12 @@ version = 4
+ name = "Matching_Service"
+ version = "0.1.0"
+ dependencies = [
++ "axum",
+  "bincode",
+  "chrono",
+  "dotenvy",
+  "futures-util",
++ "http-body-util",
+  "log",
+  "metrics",
+  "metrics-exporter-prometheus",
+@@ -23,6 +25,7 @@ dependencies = [
+  "tokio",
+  "tokio-cron-scheduler",
+  "toml",
++ "tower",
+  "tracing",
+  "tracing-log",
+  "tracing-subscriber",
+@@ -160,10 +163,13 @@ checksum = "31b698c5f9a010f6573133b09e0de5408834d0c82f8d7475a89fc1867a71cd90"
+ dependencies = [
+  "axum-core",
+  "bytes",
++ "form_urlencoded",
+  "futures-util",
+  "http",
+  "http-body",
+  "http-body-util",
++ "hyper",
++ "hyper-util",
+  "itoa",
+  "matchit",
+  "memchr",
+@@ -171,10 +177,15 @@ dependencies = [
+  "percent-encoding",
+  "pin-project-lite",
+  "serde_core",
++ "serde_json",
++ "serde_path_to_error",
++ "serde_urlencoded",
+  "sync_wrapper",
++ "tokio",
+  "tower",
+  "tower-layer",
+  "tower-service",
++ "tracing",
+ ]
+ 
+ [[package]]
+@@ -193,6 +204,7 @@ dependencies = [
+  "sync_wrapper",
+  "tower-layer",
+  "tower-service",
++ "tracing",
+ ]
+ 
+ [[package]]
+@@ -2364,6 +2376,17 @@ dependencies = [
+  "zmij",
+ ]
+ 
++[[package]]
++name = "serde_path_to_error"
++version = "0.1.20"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "10a9ff822e371bb5403e391ecd83e182e0e77ba7f6fe0160b795797109d1b457"
++dependencies = [
++ "itoa",
++ "serde",
++ "serde_core",
++]
++
+ [[package]]
+ name = "serde_repr"
+ version = "0.1.20"
+@@ -2464,6 +2487,16 @@ version = "1.3.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "0fda2ff0d084019ba4d7c6f371c95d8fd75ce3524c3cb8fb653a3023f6323e64"
+ 
++[[package]]
++name = "signal-hook-registry"
++version = "1.4.8"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b"
++dependencies = [
++ "errno",
++ "libc",
++]
++
+ [[package]]
+ name = "signature"
+ version = "2.2.0"
+@@ -2966,6 +2999,7 @@ dependencies = [
+  "libc",
+  "mio",
+  "pin-project-lite",
++ "signal-hook-registry",
+  "socket2",
+  "tokio-macros",
+  "windows-sys 0.61.2",
+diff --git a/Cargo.toml b/Cargo.toml
+index 6aa9b99..b867613 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -29,6 +29,9 @@ cron-jobs = ["postgres-backend", "dep:tokio-cron-scheduler"]
+ # Prometheus exporter for runtime metrics. The `metrics` facade
+ # remains a no-op without this feature; callsites stay unconditional.
+ metrics-prometheus = ["dep:metrics", "dep:metrics-exporter-prometheus"]
++# REST/HTTP adapter: `http` subcommand. Exposes /health, /api/v1/matches
++# and /api/v1/students on TRAMA_HTTP_ADDR (default 0.0.0.0:8080).
++http-api = ["dep:axum", "tokio/net", "tokio/signal"]
+ 
+ [dependencies]
+ rust_xlsxwriter = "0.94.0"
+@@ -49,8 +52,11 @@ redis = { version = "1", default-features = false, features = ["tokio-comp"], op
+ futures-util = { version = "0.3", default-features = false, features = ["std"], optional = true }
+ tokio-cron-scheduler = { version = "0.15", optional = true }
+ metrics = { version = "0.24", optional = true }
++axum = { version = "0.8", optional = true }
+ metrics-exporter-prometheus = { version = "0.17", default-features = false, features = ["http-listener"], optional = true }
+ 
+ [dev-dependencies]
++tower = { version = "0.5", features = ["util"] }
++http-body-util = "0.1"
+ testcontainers = "0.25"
+ testcontainers-modules = { version = "0.13", features = ["postgres"] }
+diff --git a/src/http/mod.rs b/src/http/mod.rs
+new file mode 100644
+index 0000000..b62fc8b
+--- /dev/null
++++ b/src/http/mod.rs
+@@ -0,0 +1,269 @@
++//! HTTP/REST adapter — `http` subcommand (feature `http-api`).
++//!
++//! Thin layer over the single-user pipeline so the service can be driven
++//! by HTTP clients (Postman, k6, the Trama gateway). No scoring logic lives
++//! here: every handler delegates to `matching::pipeline`.
++//!
++//! Endpoints:
++//!   GET  /health                      — liveness + matrix size (public)
++//!   GET  /api/v1/matches/{user_id}    — top matches for an existing user
++//!   POST /api/v1/students             — upsert a student and return matches
++//!
++//! Protected routes require `Authorization: Bearer <TRAMA_API_TOKEN>`.
++//!
++//! The pipeline is CPU-bound and guards the matrix with a `std::sync::RwLock`,
++//! so handlers run it inside `spawn_blocking` to keep the async workers free.
++
++use std::sync::Arc;
++
++use axum::extract::rejection::JsonRejection;
++use axum::extract::{Path, Query, State};
++use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
++use axum::response::{IntoResponse, Response};
++use axum::routing::{get, post};
++use axum::{Json, Router};
++use serde::{Deserialize, Serialize};
++
++use crate::config;
++use crate::matching::matrix;
++use crate::matching::pipeline::{self, MatchOptions};
++use crate::shared::structures::student::Student;
++
++/// Upper bound for the `limit` query parameter.
++pub const MAX_LIMIT: usize = 100;
++
++/// Shared state for every handler.
++#[derive(Clone)]
++pub struct AppState {
++    pub token: Arc<str>,
++    pub opts: MatchOptions,
++}
++
++impl AppState {
++    pub fn new(token: impl Into<Arc<str>>) -> Self {
++        Self {
++            token: token.into(),
++            opts: MatchOptions::from_config(),
++        }
++    }
++}
++
++/// Error body returned by every non-2xx response.
++#[derive(Debug, Serialize)]
++pub struct ErrorBody {
++    pub error: &'static str,
++    pub message: String,
++}
++
++#[derive(Debug)]
++pub enum ApiError {
++    Unauthorized,
++    BadRequest(String),
++    NotFound(String),
++    Internal(String),
++}
++
++impl IntoResponse for ApiError {
++    fn into_response(self) -> Response {
++        let (status, error, message) = match self {
++            ApiError::Unauthorized => (
++                StatusCode::UNAUTHORIZED,
++                "unauthorized",
++                "missing or invalid bearer token".to_string(),
++            ),
++            ApiError::BadRequest(m) => (StatusCode::BAD_REQUEST, "bad_request", m),
++            ApiError::NotFound(m) => (StatusCode::NOT_FOUND, "not_found", m),
++            // Internal details go to the log, never to the client.
++            ApiError::Internal(m) => {
++                log::error!("internal error: {m}");
++                (
++                    StatusCode::INTERNAL_SERVER_ERROR,
++                    "internal",
++                    "internal server error".to_string(),
++                )
++            }
++        };
++        let mut resp = (status, Json(ErrorBody { error, message })).into_response();
++        if status == StatusCode::UNAUTHORIZED {
++            resp.headers_mut()
++                .insert(header::WWW_AUTHENTICATE, HeaderValue::from_static("Bearer"));
++        }
++        resp
++    }
++}
++
++/// Build the router. Public so integration tests can drive it in-process.
++pub fn router(state: AppState) -> Router {
++    Router::new()
++        .route("/health", get(health))
++        .route("/api/v1/matches/{user_id}", get(get_matches))
++        .route("/api/v1/students", post(post_student))
++        .with_state(state)
++}
++
++/// Checks `Authorization: Bearer <token>`.
++pub fn authorize(headers: &HeaderMap, expected: &str) -> Result<(), ApiError> {
++    let value = headers
++        .get(header::AUTHORIZATION)
++        .and_then(|v| v.to_str().ok())
++        .ok_or(ApiError::Unauthorized)?;
++    let token = value
++        .strip_prefix("Bearer ")
++        .ok_or(ApiError::Unauthorized)?;
++    if expected.is_empty() || token != expected {
++        return Err(ApiError::Unauthorized);
++    }
++    Ok(())
++}
++
++/// Parses the `user_id` path segment. Must be a positive `u32`.
++pub fn parse_user_id(raw: &str) -> Result<u32, ApiError> {
++    match raw.parse::<u32>() {
++        Ok(0) => Err(ApiError::BadRequest("user_id must be >= 1".into())),
++        Ok(id) => Ok(id),
++        Err(_) => Err(ApiError::BadRequest(format!(
++            "user_id must be a positive integer, got '{raw}'"
++        ))),
++    }
++}
++
++/// Validates the optional `limit` query parameter: `1..=MAX_LIMIT`.
++pub fn validate_limit(limit: Option<usize>, default: usize) -> Result<usize, ApiError> {
++    match limit {
++        None => Ok(default.min(MAX_LIMIT)),
++        Some(0) => Err(ApiError::BadRequest("limit must be >= 1".into())),
++        Some(n) if n > MAX_LIMIT => Err(ApiError::BadRequest(format!(
++            "limit must be <= {MAX_LIMIT}"
++        ))),
++        Some(n) => Ok(n),
++    }
++}
++
++/// Business validation for an inbound student, beyond JSON shape.
++pub fn validate_student(s: &Student) -> Result<(), ApiError> {
++    let max_sem = config::config().academic.max_semester;
++    if s.id == 0 {
++        return Err(ApiError::BadRequest("id must be >= 1".into()));
++    }
++    if s.display_name.trim().is_empty() {
++        return Err(ApiError::BadRequest(
++            "display_name must not be empty".into(),
++        ));
++    }
++    if s.semester == 0 || u32::from(s.semester) > u32::from(max_sem) {
++        return Err(ApiError::BadRequest(format!(
++            "semester must be in 1..={max_sem}"
++        )));
++    }
++    if s.modalities.is_empty() {
++        return Err(ApiError::BadRequest(
++            "modalities must contain at least one entry".into(),
++        ));
++    }
++    Ok(())
++}
++
++#[derive(Serialize)]
++struct HealthBody {
++    status: &'static str,
++    users: usize,
++    version: &'static str,
++}
++
++async fn health() -> Result<Json<HealthBody>, ApiError> {
++    let users = tokio::task::spawn_blocking(|| {
++        matrix::matrix()
++            .read()
++            .map(|m| m.len())
++            .map_err(|_| ApiError::Internal("matrix lock poisoned".into()))
++    })
++    .await
++    .map_err(|e| ApiError::Internal(e.to_string()))??;
++    Ok(Json(HealthBody {
++        status: "ok",
++        users,
++        version: env!("CARGO_PKG_VERSION"),
++    }))
++}
++
++#[derive(Deserialize)]
++pub struct MatchQuery {
++    pub limit: Option<usize>,
++}
++
++async fn get_matches(
++    State(state): State<AppState>,
++    headers: HeaderMap,
++    Path(raw_id): Path<String>,
++    query: Result<Query<MatchQuery>, axum::extract::rejection::QueryRejection>,
++) -> Result<Response, ApiError> {
++    authorize(&headers, &state.token)?;
++    let user_id = parse_user_id(&raw_id)?;
++    let Query(q) = query.map_err(|e| ApiError::BadRequest(e.body_text()))?;
++    let limit = validate_limit(q.limit, state.opts.top_k_general)?;
++
++    let mut opts = state.opts;
++    opts.top_k_general = limit;
++
++    let results = tokio::task::spawn_blocking(move || {
++        let m = matrix::matrix()
++            .read()
++            .map_err(|_| ApiError::Internal("matrix lock poisoned".into()))?;
++        if m.get(user_id).is_none() {
++            return Err(ApiError::NotFound(format!("user {user_id} not found")));
++        }
++        Ok(pipeline::match_against_matrix(&m, user_id, &opts))
++    })
++    .await
++    .map_err(|e| ApiError::Internal(e.to_string()))??;
++
++    Ok((StatusCode::OK, Json(results)).into_response())
++}
++
++async fn post_student(
++    State(state): State<AppState>,
++    headers: HeaderMap,
++    body: Result<Json<Student>, JsonRejection>,
++) -> Result<Response, ApiError> {
++    authorize(&headers, &state.token)?;
++    let Json(student) = body.map_err(|e| ApiError::BadRequest(e.body_text()))?;
++    validate_student(&student)?;
++
++    let id = student.id;
++    let opts = state.opts;
++    let results = tokio::task::spawn_blocking(move || pipeline::ingest_and_match(student, &opts))
++        .await
++        .map_err(|e| ApiError::Internal(e.to_string()))?;
++
++    let mut resp = (StatusCode::CREATED, Json(results)).into_response();
++    if let Ok(loc) = HeaderValue::from_str(&format!("/api/v1/matches/{id}")) {
++        resp.headers_mut().insert(header::LOCATION, loc);
++    }
++    Ok(resp)
++}
++
++/// Entry point for the `http` subcommand. Binds `TRAMA_HTTP_ADDR`
++/// (default `0.0.0.0:8080`) and serves until Ctrl-C.
++pub async fn run() -> std::io::Result<()> {
++    let token = std::env::var("TRAMA_API_TOKEN").unwrap_or_default();
++    if token.is_empty() {
++        log::warn!("TRAMA_API_TOKEN is empty: every protected route will answer 401");
++    }
++    // Warm the matrix before accepting traffic so the first request does
++    // not pay the bootstrap cost.
++    tokio::task::spawn_blocking(|| {
++        let n = matrix::matrix().read().map(|m| m.len()).unwrap_or(0);
++        log::info!("matrix ready: {n} users");
++    })
++    .await
++    .map_err(std::io::Error::other)?;
++
++    let addr = std::env::var("TRAMA_HTTP_ADDR").unwrap_or_else(|_| "0.0.0.0:8080".into());
++    let listener = tokio::net::TcpListener::bind(&addr).await?;
++    log::info!("http api listening on {addr}");
++    axum::serve(listener, router(AppState::new(token)))
++        .with_graceful_shutdown(async {
++            let _ = tokio::signal::ctrl_c().await;
++        })
++        .await
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index dbc1826..575d0c2 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -15,6 +15,8 @@ pub mod cron;
+ pub mod db;
+ pub mod dimensions;
+ pub mod elo;
++#[cfg(feature = "http-api")]
++pub mod http;
+ pub mod matching;
+ pub mod mock;
+ pub mod observability;
+diff --git a/src/main.rs b/src/main.rs
+index 20ec379..e3f8115 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -45,6 +45,8 @@ async fn main() -> ExitCode {
+         Some("bootstrap") => cmd_bootstrap(),
+         #[cfg(feature = "redis-listener")]
+         Some("serve") => cmd_serve().await,
++        #[cfg(feature = "http-api")]
++        Some("http") => cmd_http().await,
+         Some("--help") | Some("-h") | None => {
+             print_usage();
+             ExitCode::SUCCESS
+@@ -57,6 +59,17 @@ async fn main() -> ExitCode {
+     }
+ }
+ 
++#[cfg(feature = "http-api")]
++async fn cmd_http() -> ExitCode {
++    match matching_service::http::run().await {
++        Ok(()) => ExitCode::SUCCESS,
++        Err(e) => {
++            error!("http api exited with error: {e}");
++            ExitCode::from(1)
++        }
++    }
++}
++
+ #[cfg(feature = "redis-listener")]
+ async fn cmd_serve() -> ExitCode {
+     use matching_service::serve::Listener;
+@@ -115,6 +128,7 @@ fn print_usage() {
+             \tmatching_service ingest <path-to-student.json> [--xlsx <path>]\n\
+             \tmatching_service bootstrap\n\
+             \tmatching_service serve            (requires --features redis-listener)\n\
++            \tmatching_service http             (requires --features http-api)\n\
+          \n\
+          The all-pairs legacy report lives in its own binary:\n\
+             \tcargo run --bin legacy_pairs_report"
+-- 
+2.43.0
+
